@@ -984,7 +984,7 @@ let sending=false;
 $('#send').onclick = async () => {
   if(sending) return;
   const r=ready(); if(!r) return;
-  if(!EX.submitUrl){ result('soon','El envío todavía no está activo. Tu ejercicio queda guardado en este navegador; vuelve a enviarlo cuando tu formador te avise.'); return; }
+  if(!EX.submitUrl){ result('soon','El envío todavía no está activo. Tu ejercicio queda guardado en este navegador. De momento, descarga el PDF y entrégalo a tu formador.', {label:'Descargar PDF', run:()=>{ const x=ready(); if(x){ $('#result').hidden=false; deliver(x.doc.output('blob'), x.name); } }}); return; }
   const {d, doc, name}=r, sm=summary(d), btn=$('#send');
   const payload = { ejercicio:EX.id, titulo:EX.title, nombre:d.nombre, email:d.email, fecha:d.fecha, edad:d.edad, nivel:d.nivel,
     contexto:d.contexto, rondas:sm.rondas, lastTrick:sm.lt, justificacion:d.justificacion, filename:name,
@@ -999,6 +999,23 @@ $('#send').onclick = async () => {
     result('err', 'No se ha podido enviar ('+(navigator.onLine===false?'sin conexión':e.message)+'). Inténtalo de nuevo; tu ejercicio sigue guardado en este navegador.', {label:'Reintentar', run:()=>$('#send').click()});
   }finally{ sending=false; btn.disabled=false; btn.textContent='Enviar ejercicio'; }
 };
+/* Entrega del PDF: en móvil abre el menú de compartir (Guardar en Archivos, WhatsApp, correo…);
+   si no se puede, descarga normal y, en iPhone/iPad, además lo abre en una pestaña nueva. */
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function download(blob, name){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+  if(isIOS) setTimeout(()=>{ if(!window.open(url,'_blank')) location.href=url; },300);
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function deliver(blob, name){
+  let file=null; try{ file=new File([blob],name,{type:'application/pdf'}); }catch(e){}
+  if(isMobile && file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:name}).catch(err=>{ if(err && err.name!=='AbortError') download(blob,name); });
+  } else download(blob,name);
+  $('#need').hidden=true;
+}
 </script>
 </body>
 </html>
