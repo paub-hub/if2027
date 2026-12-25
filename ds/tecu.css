@@ -1,0 +1,278 @@
+/* t-ecu 2027 · estilos compartidos de los formularios de ejercicios.
+   Documentación: artifact «Curso de Entrenador 2027 · Design System».
+   Cada formulario carga este archivo y añade en su <style> solo lo suyo. */
+
+/* ===== Tokens ===== */
+:root{
+  --amber:#FFB800; --ink:#212121; --muted:#6B6B6B; --white:#fff;
+  --line:rgba(33,33,33,.15); --dash:rgba(33,33,33,.55);
+  --radius:24px; --pad:clamp(20px,4vw,48px);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--amber); color:var(--ink); font:400 18px/1.5 "Open Sans",system-ui,sans-serif; min-height:100vh; overflow-x:hidden}
+p,small,.crit span,.checks li{text-wrap:pretty}
+
+/* ===== Estructura: asterisco, página, topbar, hero ===== */
+.asterisk{position:fixed; top:-8vw; right:-10vw; width:min(62vw,720px); pointer-events:none; z-index:0}
+.page{position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:0 var(--pad) 80px}
+.topbar{position:sticky; top:0; z-index:20; background:rgba(255,184,0,.88); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1.5px solid rgba(33,33,33,.12); font-size:15px}
+.topbar .nw{white-space:nowrap}
+.topbar-in{max-width:1200px; margin:0 auto; padding:18px var(--pad); display:flex; justify-content:space-between; align-items:center; gap:16px}
+.topbar b{font-weight:700}
+.hero{padding:clamp(24px,6vw,64px) 0 clamp(24px,4vw,40px)}
+.eyebrow{display:flex; align-items:center; gap:14px; font-size:clamp(16px,2vw,22px); margin-bottom:12px}
+.brow{position:relative; width:22px; height:22px; flex:none}
+.brow::before,.brow::after{content:""; position:absolute; width:11px; height:11px; background:var(--ink)}
+.brow::before{left:0; top:0} .brow::after{left:11px; top:11px}
+h1{font:700 clamp(40px,7.5vw,96px)/1.05 Roboto,sans-serif; text-transform:uppercase; margin:0; letter-spacing:-.5px}
+h1 .hl{display:inline-block; background:var(--ink); color:var(--amber); padding:0 .14em; margin:.06em 0 0 -.14em}
+.intro{max-width:880px; font-size:clamp(17px,2vw,22px); margin:24px 0 0}
+
+/* ===== Card (bloque numerado) ===== */
+.block{position:relative; background:var(--white); border-radius:var(--radius); padding:12px; margin:0 0 28px; box-shadow:0 14px 34px rgba(0,0,0,.14)}
+.block-inner{border:2.5px dashed var(--dash); border-radius:12px; padding:clamp(20px,3.5vw,40px)}
+.sub-sep{border:0; border-top:2.5px dashed var(--dash); margin:clamp(32px,4.5vw,48px) calc(-1 * clamp(20px,3.5vw,40px))}
+.block-head{display:flex; align-items:baseline; gap:16px; margin-bottom:20px; flex-wrap:wrap}
+.num{font:700 clamp(36px,5vw,56px)/1 Roboto,sans-serif}
+.block-head h2{font:700 clamp(18px,2vw,22px)/1.2 "Open Sans",sans-serif; text-transform:uppercase; margin:0; letter-spacing:.3px}
+.block-head .bar{display:block; width:48px; height:7px; background:var(--amber); margin-top:8px}
+.hint{color:var(--muted); font-size:15px; margin:-8px 0 18px}
+.note{font-size:15px; margin:14px 0 0; opacity:.8}
+
+/* ===== Field ===== */
+.grid{display:grid; gap:18px 20px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label.f{display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select,textarea{
+  font:400 18px/1.4 "Open Sans",sans-serif; color:var(--ink); width:100%;
+  background:rgba(33,33,33,.04); border:2px solid var(--line); border-radius:12px; padding:12px 14px; outline:none;
+  transition:border-color .15s, background .15s; text-transform:none; letter-spacing:0}
+input:focus,select:focus,textarea:focus{border-color:var(--ink); background:#fff}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select{height:54px; padding-top:0; padding-bottom:0; line-height:50px}
+textarea{resize:none; min-height:140px; overflow:hidden}
+select{appearance:none; text-overflow:ellipsis; white-space:nowrap;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%; background-size:6px 6px; background-repeat:no-repeat; padding-right:40px}
+select:invalid,select.empty{color:#8a8a8a}
+.invalid{border-color:#C62828 !important; background-color:#FFF1F0 !important}
+/* Fecha: icono de calendario propio (en móvil el nativo sale como flecha) */
+input[type=date]{-webkit-appearance:none; appearance:none; position:relative; display:block; text-align:left; padding-right:50px !important; min-width:0}
+input[type=date],input[type=date]:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23212121' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; background-size:22px 22px}
+input[type=date]::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:auto; height:auto; opacity:0; cursor:pointer; margin:0; padding:0}
+input[type=date]::-webkit-date-and-time-value{text-align:left; margin:0}
+input[type=date]::-webkit-inner-spin-button,input[type=date]::-webkit-clear-button{display:none}
+
+/* ===== FileDrop ===== */
+.lab{display:block; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); margin-bottom:6px}
+.drop{display:flex; align-items:center; gap:16px; flex-wrap:wrap; border:2px dashed var(--dash); border-radius:16px; padding:18px; background:rgba(33,33,33,.03)}
+.drop.invalid{border-style:dashed}
+.drop input[type=file]{position:absolute; width:1px; height:1px; opacity:0; pointer-events:none}
+.fbtn{border:0; border-radius:12px; padding:12px 18px; background:var(--ink); color:var(--amber); font:700 15px "Open Sans",sans-serif; text-transform:uppercase; cursor:pointer}
+.fname{font-weight:700; overflow-wrap:anywhere; min-width:0}
+.fname small{display:block; font-weight:400; color:var(--muted); overflow-wrap:normal}
+
+/* ===== Checks ===== */
+.checks{display:flex; flex-wrap:wrap; gap:8px 10px; margin-top:14px; padding:0; list-style:none}
+.checks li{display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; padding:6px 12px 6px 6px; border-radius:999px; background:rgba(33,33,33,.05)}
+.checks .ic{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-content:center; font:700 13px Roboto,sans-serif; background:#fff; border:2px dashed var(--dash); color:var(--muted)}
+.checks li.ok .ic{background:#1E8E3E; border:0; color:#fff}
+.checks li.bad{background:#FFF1F0} .checks li.bad .ic{background:#C62828; border:0; color:#fff}
+.checks li.warn{background:#FFF4D6} .checks li.warn .ic{background:var(--amber); border:0; color:var(--ink)}
+
+/* ===== Chips (filas en orden, Battle) ===== */
+.round{border-top:2px dashed var(--line); padding:24px 0 8px}
+.round:first-of-type{border-top:0; padding-top:0}
+.round-head{display:flex; flex-direction:column; align-items:stretch; gap:14px; margin-bottom:18px}
+.round-title{font:700 26px/1 Roboto,sans-serif; text-transform:uppercase; min-width:120px}
+.filas-f{display:flex; flex-direction:column; gap:8px}
+.filas-f .lab{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); margin-bottom:0}
+.filas-f .lab small{font-size:13px; font-weight:600; text-transform:none; letter-spacing:0}
+.chips{display:flex; flex-wrap:wrap; gap:10px; align-self:flex-start}
+.chips.invalid{border:2px solid #C62828; border-radius:999px; padding:4px; background-color:#FFF1F0}
+.chip{display:inline-flex; align-items:center; gap:10px; padding:8px 16px 8px 8px; border-radius:999px; cursor:pointer;
+  border:2px dashed var(--dash); background:transparent; font:700 16px "Open Sans",sans-serif; color:var(--ink); transition:background .15s,border-color .15s}
+.chip .o{width:26px; height:26px; border-radius:50%; display:grid; place-content:center; font:700 14px Roboto,sans-serif; border:2px dashed var(--dash); color:transparent}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--ink); color:#fff; border:2px solid var(--ink)}
+.chip.on .o{background:var(--amber); color:var(--ink); border:0}
+
+/* ===== Timeline (reproductor fijo, Classic) ===== */
+.player{position:sticky; top:64px; z-index:5; background:#fff; padding:12px 0 14px; margin:-4px 0 18px; border-bottom:2px dashed var(--line)}
+.player audio{width:100%; height:40px}
+.player .nofile{font-size:15px; color:var(--muted); padding:10px 0}
+.tl{position:relative; height:44px; margin-top:12px; border-radius:10px; background:rgba(33,33,33,.06); cursor:pointer; overflow:visible}
+.tl .seg{position:absolute; top:0; bottom:0; display:flex; align-items:center; justify-content:center; font:700 12px Roboto,sans-serif; overflow:hidden; white-space:nowrap; border-right:2px solid #fff}
+.seg.r50{background:var(--ink); color:var(--amber)} .seg.r80{background:var(--amber); color:var(--ink)} .seg.r120{background:#BDBDBD; color:var(--ink)} .seg.r0{background:repeating-linear-gradient(45deg,rgba(33,33,33,.12) 0 6px,transparent 6px 12px); color:var(--muted)}
+.tl .mk{position:absolute; top:-10px; width:22px; height:22px; margin-left:-11px; border-radius:50%; background:#fff; border:2px solid var(--ink); font:700 11px Roboto,sans-serif; display:grid; place-content:center; z-index:2}
+.tl .ph{position:absolute; top:-4px; bottom:-4px; width:2px; background:#C62828; z-index:3; pointer-events:none}
+.tl-legend{display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); margin-top:8px}
+.tl-legend i{display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:6px}
+
+/* ===== Filas editables (Classic: .t-an análisis, .t-mo momentos, .t-te técnica) ===== */
+.rows{display:flex; flex-direction:column; gap:12px}
+.cols,.row{display:grid; gap:10px; align-items:center}
+.cols{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px}
+.t-an .cols,.t-an .row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 76px minmax(0,1fr) minmax(0,1fr) 40px}
+.t-mo .cols,.t-mo .row{grid-template-columns:32px 130px 210px minmax(0,1fr) 40px}
+.t-te .cols,.t-te .row{grid-template-columns:32px minmax(0,1fr) 170px 150px 130px 40px}
+.row>*{min-width:0}
+.row .i{font:700 18px Roboto,sans-serif; color:var(--muted); text-align:center}
+.dur{font:700 17px Roboto,sans-serif; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums}
+.dur.none{color:#BDBDBD}
+.dur small{display:none; font:700 12px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); margin-right:6px}
+/* TimeField: hora m:ss + botón reloj */
+.tf{position:relative}
+.tf input{padding-right:48px}
+.tf[data-l]::before{content:attr(data-l); display:none; position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); pointer-events:none}
+.mark{position:absolute; right:7px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:10px; border:0; background:var(--ink); color:var(--amber); cursor:pointer; display:grid; place-content:center}
+.mark svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.mark[disabled]{opacity:.25; cursor:not-allowed}
+.tbad{border-color:#C62828 !important; background-color:#FFF1F0 !important}
+.rowerr{grid-column:1/-1; margin:0; display:flex; align-items:flex-start; gap:8px; color:#C62828; font-size:14px; font-weight:600; line-height:1.4}
+.rowerr[hidden]{display:none}
+.rowerr .ic{flex:none; width:20px; height:20px; border-radius:50%; background:#C62828; color:#fff; display:grid; place-content:center; font:700 12px Roboto,sans-serif; margin-top:1px}
+
+/* ===== TrickRow: trucos con combo (Battle .trick · Classic .t-te .row) ===== */
+.tricks{display:flex; flex-direction:column; gap:22px}
+.trick{position:relative; display:grid; grid-template-columns:36px minmax(0,3fr) minmax(130px,1.3fr) minmax(150px,1.3fr) 40px; gap:10px; align-items:center}
+.t-te .row{position:relative}
+.trick .i{position:relative; width:32px; height:32px; border-radius:8px; display:grid; place-content:center; justify-self:center; transition:background .15s,color .15s; font:700 18px Roboto,sans-serif; color:var(--muted); text-align:center}
+.t-te .row .i{position:relative; width:32px; height:32px; border-radius:8px; display:grid; place-content:center; justify-self:center; transition:background .15s,color .15s}
+.trick.in-combo .i,.t-te .row.in-combo .i{background:var(--ink); color:var(--amber)}
+.trick.linked:not(:last-child) .i::after,.t-te .row.linked:not(:last-child) .i::after{content:""; position:absolute; left:50%; top:100%; width:4px; margin-left:-2px; height:var(--j,26px); background:var(--ink)}
+.link{position:absolute; z-index:2; left:50%; top:calc(100% + var(--j,26px)/2); width:24px; height:24px; margin:-12px 0 0 -12px; padding:0;
+  border-radius:50%; border:1.5px dashed var(--dash); background:#fff; color:var(--muted); cursor:pointer; display:grid; place-content:center}
+.link svg{width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+.link:hover{color:var(--ink); border-color:var(--ink); border-style:solid}
+.trick.linked .link,.t-te .row.linked .link{background:var(--amber); border:2px solid var(--ink); color:var(--ink)}
+.trick:last-child .link,.t-te .row:last-child .link{display:none}
+.combo-key{display:inline-flex; align-items:center; gap:8px; vertical-align:middle}
+.combo-key .link{position:static; margin:0; pointer-events:none}
+@media (min-width:981px){ #teRows{gap:22px} }
+
+/* ===== RowActions: papelera y + Añadir ===== */
+.del{width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:#C62828; cursor:pointer; display:grid; place-content:center; padding:0}
+.del svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.del:hover{background:#FFF1F0}
+.rows .row:only-child .del,.tricks .trick:only-child .del{visibility:hidden}
+.add{margin-top:14px; align-self:flex-start; border:2px dashed var(--dash); background:transparent; border-radius:12px; padding:10px 18px; font:700 15px "Open Sans",sans-serif; color:var(--ink); cursor:pointer; text-transform:uppercase}
+.add:hover{background:rgba(33,33,33,.04)}
+
+/* ===== InfoDialog (Battle) ===== */
+.info{align-self:center; margin-left:auto; width:36px; height:36px; border-radius:50%; border:2px solid var(--ink); background:#fff;
+  font:700 18px/1 Georgia,serif; font-style:italic; color:var(--ink); cursor:pointer; display:grid; place-content:center}
+.info:hover{background:var(--ink); color:var(--amber)}
+dialog.dlg{border:0; padding:8px; border-radius:24px; background:#fff; width:min(560px,calc(100vw - 24px)); max-height:calc(100dvh - 24px);
+  box-shadow:0 24px 60px rgba(0,0,0,.3); color:var(--ink); overflow:hidden}
+dialog.dlg[open]{display:flex; flex-direction:column}
+dialog.dlg::backdrop{background:rgba(33,33,33,.55)}
+.dlg-in{border:2.5px dashed var(--dash); border-radius:16px; padding:clamp(18px,4vw,32px); display:flex; flex-direction:column; flex:1; min-height:0}
+.dlg-head{flex:none; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px}
+.dlg-head h3{font:700 clamp(20px,3vw,26px)/1.15 Roboto,sans-serif; text-transform:uppercase; margin:0}
+.dlg-foot{flex:none; padding-top:18px}
+.dlg-foot .btn{width:100%}
+.steps{list-style:none; margin:0 -6px; padding:0 6px; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  border-top:2px solid var(--line); border-bottom:2px solid var(--line)}
+.steps li{display:grid; grid-template-columns:40px 1fr; gap:14px; padding:16px 0; border-top:2px dashed var(--line)}
+.steps li:first-child{border-top:0}
+.steps .sn{width:36px; height:36px; border-radius:10px; background:var(--amber); display:grid; place-content:center; font:700 18px Roboto,sans-serif}
+.steps b{font-size:16px; text-transform:uppercase; letter-spacing:.3px}
+.steps p{margin:4px 0 0; font-size:15px; line-height:1.5}
+.demo{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px}
+.demo .chip{cursor:default; font-size:14px; padding:5px 12px 5px 5px; gap:6px} .demo .chip .o{width:22px; height:22px; font-size:12px}
+.demo .arrow{color:var(--muted)}
+.demo .demo-del{display:grid; width:40px; height:40px; border-radius:10px; font-size:24px; place-content:center; border:2px dashed var(--dash); color:var(--ink)}
+.demo .demo-trash{width:46px; height:46px; border-radius:12px; background:#FFF1F0}
+.mini{width:28px; height:28px; border-radius:8px; display:grid; place-content:center; font:700 15px Roboto,sans-serif; background:var(--ink); color:var(--amber)}
+.bridge{width:16px; height:4px; background:var(--ink); margin:0 -8px}
+
+/* ===== Criteria ===== */
+.crit{list-style:none; margin:0; padding:0}
+.crit li{display:grid; grid-template-columns:52px minmax(140px,1fr) 2fr; gap:12px; align-items:center; padding:14px 12px; border-top:2px dashed var(--line)}
+.crit li:first-child{border-top:0}
+.crit .ast{width:30px; height:30px; fill:var(--ink)}
+.crit .n{font:700 22px Roboto,sans-serif; color:var(--muted)}
+.crit b{text-transform:uppercase}
+.crit li.dark{background:var(--ink); color:#fff; border-radius:10px; border-top-color:transparent}
+.crit li.dark .ast{fill:var(--amber)} .crit li.dark .n,.crit li.dark b{color:var(--amber)}
+
+/* ===== Button, NeedAlert, Result ===== */
+.actions{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:8px}
+.btn{border:0; border-radius:14px; padding:18px 28px; font:700 18px "Open Sans",sans-serif; cursor:pointer; text-transform:uppercase; letter-spacing:.3px}
+.btn-primary{background:var(--ink); color:var(--amber); box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn[disabled]{opacity:.6; cursor:progress; transform:none}
+.btn-ghost{background:transparent; color:var(--ink); border:2px solid var(--ink)}
+.need{flex-basis:100%; margin:0; font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px}
+.need[hidden]{display:none}
+.need #needTxt{font-weight:700}
+.need .warn{flex:none; width:22px; height:22px; border-radius:50%; background:#C62828; color:#fff; display:grid; place-content:center; font:700 14px Roboto,sans-serif}
+.linkbtn{border:0; background:none; padding:0; font:700 15px "Open Sans",sans-serif; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.linkbtn.reset{margin-left:auto; font-weight:600; opacity:.8}
+.result{flex-basis:100%; margin:0; font-size:15px; display:grid; grid-template-columns:24px 1fr; align-items:center; gap:6px 10px; padding:14px 16px; border-radius:14px; background:#fff}
+.result[hidden]{display:none}
+.result #resTxt{font-weight:600}
+.result #resAct{grid-column:2; justify-self:start}
+.result .ico{width:24px; height:24px; border-radius:50%; display:grid; place-content:center; font:700 14px Roboto,sans-serif; flex:none}
+.result.r-ok .ico{background:#1E8E3E; color:#fff} .result.r-err .ico{background:#C62828; color:#fff}
+.result.r-wait .ico{border:3px solid var(--line); border-top-color:var(--ink); animation:spin .8s linear infinite}
+.result.r-soon .ico{background:var(--ink); color:var(--amber)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.result.r-wait .ico{animation:none}}
+footer{margin-top:48px; font-size:14px; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+
+/* ===== Tablet ≤980 ===== */
+@media (max-width:980px){
+  .t-an .cols,.t-mo .cols,.t-te .cols{display:none}
+  .rows{gap:0}
+  .row{padding:12px 0; border-bottom:1px solid var(--line); row-gap:8px}
+  .t-an .row{grid-template-columns:28px 1fr 1fr 96px 36px; grid-template-areas:"i a b u d" ". r f f ."}
+  .t-an .c-a{grid-area:a} .t-an .c-b{grid-area:b} .t-an .c-r{grid-area:r} .t-an .c-f{grid-area:f} .t-an .dur{grid-area:u} .dur small{display:inline}
+  .tf[data-l]::before{display:block} .tf[data-l] input{padding-left:64px}
+  .t-mo .row{grid-template-columns:28px 140px 1fr 36px; grid-template-areas:"i a b d" ". c c ."}
+  .t-mo .c-a{grid-area:a} .t-mo .c-b{grid-area:b} .t-mo .c-c{grid-area:c}
+  .t-te .row{grid-template-columns:28px 1fr 1fr 1fr 36px; grid-template-areas:"i n n n d" ". f l r ."}
+  .t-te .c-n{grid-area:n} .t-te .c-f{grid-area:f} .t-te .c-l{grid-area:l} .t-te .c-r{grid-area:r}
+  .row .i{grid-area:i} .row .del{grid-area:d}
+}
+
+/* ===== Móvil ≤720 ===== */
+@media (max-width:720px){
+  body{font-size:16px}
+  .topbar{font-size:13px; line-height:1.35} .topbar-in{padding:12px 14px} .topbar .sub{display:block} .topbar .dot{display:none} .topbar .right{display:none}
+  .page{padding-left:14px; padding-right:14px}
+  .block{padding:8px} .block-inner{padding:20px 14px} .sub-sep{margin:32px -14px}
+  input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select,textarea{font-size:16px; padding:10px 12px}
+  input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],select{height:46px; padding-top:0; padding-bottom:0; line-height:42px}
+  select{padding-left:10px; padding-right:24px; background-position:calc(100% - 13px) 55%,calc(100% - 7px) 55%}
+  .cols{display:none}
+  .player{top:58px}
+  /* Análisis: «Parte N» + duración, horas con caption encima */
+  .t-an .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i u" "a b" "r f"; row-gap:10px}
+  .t-an .row .i{text-align:left; font-size:16px; color:var(--ink); align-self:center; min-height:46px; display:flex; align-items:center}
+  .t-an .row .i::before{content:"Parte\00a0"}
+  .t-an .dur{justify-self:end; align-self:center; margin-right:56px}
+  .t-an .tf[data-l]{padding-top:20px}
+  .t-an .tf[data-l]::before{top:0; left:2px; transform:none}
+  .t-an .tf[data-l] input{padding-left:12px}
+  .t-an .tf[data-l] .mark{top:calc(50% + 10px)}
+  .t-mo .row{grid-template-columns:32px 1fr; grid-template-areas:"i a" ". b" ". c"}
+  .t-mo .c-a{width:140px}
+  /* Trucos: cabecera «Truco», papelera flotante */
+  .tricks{gap:0}
+  .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f l"; row-gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
+  .trick .i{grid-area:i} .trick .t-name{grid-area:n} .trick .t-fam{grid-area:f} .trick .t-lvl{grid-area:l} .trick .del{grid-area:d}
+  .t-te .row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f f" ". l r"; row-gap:10px}
+  .trick::before,.t-te .row::before{content:"Truco"; grid-area:h; align-self:center; min-height:46px; display:flex; align-items:center; font:700 13px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted)}
+  .trick .i,.t-te .row .i{align-self:center}
+  .row{position:relative}
+  .row .del{grid-area:auto; position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
+  .trick .del{position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
+  .tf input{padding-right:44px} .mark{width:34px; height:34px}
+  .chips{gap:8px; flex-wrap:nowrap} .chip{gap:6px; padding:5px 12px 5px 5px; font-size:14px; white-space:nowrap} .chip .o{width:22px; height:22px; font-size:12px}
+  .steps li{grid-template-columns:30px 1fr; gap:10px} .steps .sn{width:28px; height:28px; font-size:15px; border-radius:8px} .dlg-in{padding:18px 14px}
+  .crit li{grid-template-columns:40px 1fr; row-gap:4px} .crit li span:last-child{grid-column:2}
+  .btn{width:100%} .linkbtn.reset{margin:0 auto}
+}
