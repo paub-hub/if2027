@@ -171,6 +171,9 @@ dialog.dlg::backdrop{background:rgba(33,33,33,.55)}
 .dlg-in{border:2.5px dashed var(--dash); border-radius:16px; padding:clamp(18px,4vw,32px); display:flex; flex-direction:column; flex:1; min-height:0}
 .dlg-head{flex:none; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px}
 .dlg-head h3{font:700 clamp(20px,3vw,26px)/1.15 Roboto,sans-serif; text-transform:uppercase; margin:0}
+/* Botón × de cerrar (en la cabecera del diálogo) */
+.dlg-head .del{color:var(--muted); font-size:24px; display:inline-block; padding:1px 6px}
+.dlg-head .del:hover{background:rgba(33,33,33,.06); color:var(--ink)}
 .dlg-foot{flex:none; padding-top:18px}
 .dlg-foot .btn{width:100%}
 .steps{list-style:none; margin:0 -6px; padding:0 6px; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
