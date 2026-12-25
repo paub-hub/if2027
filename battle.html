@@ -558,7 +558,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .need{flex-basis:100%; margin:0; font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px}
   .need[hidden]{display:none}
   .need #needTxt{font-weight:700}
-  .warn{width:22px; height:22px; border-radius:50%; background:#C62828; color:#fff; display:grid; place-content:center; font:700 14px Roboto,sans-serif}
+  .need .warn{flex:none; width:22px; height:22px; border-radius:50%; background:#C62828; color:#fff; display:grid; place-content:center; font:700 14px Roboto,sans-serif}
   .linkbtn{border:0; background:none; padding:0; font:700 15px "Open Sans",sans-serif; color:var(--ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
   .btn[disabled]{opacity:.6; cursor:progress; transform:none}
   .linkbtn.reset{margin-left:auto; font-weight:600; color:var(--ink); opacity:.8}
@@ -599,6 +599,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     select{padding-right:30px; background-position:calc(100% - 16px) 55%,calc(100% - 10px) 55%}
     .page{padding-left:14px; padding-right:14px}
   }
+  /* Fecha: icono de calendario propio (en móvil el nativo sale como flecha) */
+  input[type=date]{-webkit-appearance:none; appearance:none; position:relative; display:block; text-align:left; padding-right:50px !important; min-width:0}
+  input[type=date],input[type=date]:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23212121' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; background-size:22px 22px}
+  input[type=date]::-webkit-calendar-picker-indicator{position:absolute; inset:0; width:auto; height:auto; opacity:0; cursor:pointer; margin:0; padding:0}
+  input[type=date]::-webkit-date-and-time-value{text-align:left; margin:0}
+  input[type=date]::-webkit-inner-spin-button,input[type=date]::-webkit-clear-button{display:none}
 </style>
 </head>
 <body>
