@@ -11,10 +11,19 @@ const CLOCK_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path
 
 /* ----- Tiempos m:ss ----- */
 const fmt = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '';
-const parseT = v => { const m=/^(\d{1,2}):([0-5]\d)$/.exec((v||'').trim()); return m ? +m[1]*60 + +m[2] : null; };
+// Acepta 1:30, 1.30 y 1,30 (el teclado numérico del móvil no siempre tiene «:»)
+const parseT = v => { const m=/^(\d{1,2})[:.,]([0-5]\d)$/.exec((v||'').trim()); return m ? +m[1]*60 + +m[2] : null; };
+// Al salir del campo lo deja como m:ss; también entiende solo cifras: 130 → 1:30, 45 → 0:45.
+// (Las cifras solas no se interpretan mientras se escribe, para no marcar errores a medias.)
+function normT(inp){ let v=inp.value.trim(); if(/^\d{1,4}$/.test(v)) v=(v.length>2?v.slice(0,-2):'0')+':'+v.slice(-2).padStart(2,'0');
+  const t=parseT(v); if(t!=null && inp.value!==fmt(t)){ inp.value=fmt(t); inp.dispatchEvent(new Event('input',{bubbles:true})); } }
 
 /* ----- Campos ----- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Fecha de hoy en hora local (valueAsDate usa UTC: en Ecuador, desde las 19:00 saldría mañana)
+const todayISO = () => { const d=new Date(); return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+// «a, b y c»
+const listY = a => a.length>1 ? a.slice(0,-1).join(', ')+' y '+a[a.length-1] : (a[0]||'');
 const syncSel = () => document.querySelectorAll('select').forEach(x=>x.classList.toggle('empty',!x.value));
 // Ordena los campos con error por su posición en la página
 const byPosition = m => m.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
@@ -76,18 +85,17 @@ function hideResult(){ $('#result').hidden=true; }
 
 /* ----- Entrega: compartir en móvil, descargar en ordenador ----- */
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-const isIOS = isMobile && !/Android/i.test(navigator.userAgent);
 function download(blob, name){
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
-  if(isIOS) setTimeout(()=>{ if(!window.open(url,'_blank')) location.href=url; },300);
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-// items = [[blob, nombre, tipo], …]: en móvil un solo menú de compartir; si no, descargas seguidas
-function deliverFiles(items, title){
+// items = [[blob, nombre, tipo], …]: en móvil un solo menú de compartir; si no, descargas seguidas.
+// done('shared' | 'downloaded') se llama cuando se ha compartido o descargado (no si se cancela el menú).
+function deliverFiles(items, title, done=()=>{}){
   let files=null; try{ files=items.map(([b,n,t])=>new File([b],n,{type:t})); }catch(e){}
-  const downloadAll=()=>items.forEach(([b,n],i)=>i? setTimeout(()=>download(b,n),i*700) : download(b,n));
-  if(isMobile && files && navigator.canShare && navigator.canShare({files})) navigator.share({files, title}).catch(err=>{ if(err && err.name!=='AbortError') downloadAll(); });
+  const downloadAll=()=>{ items.forEach(([b,n],i)=>i? setTimeout(()=>download(b,n),i*700) : download(b,n)); done('downloaded'); };
+  if(isMobile && files && navigator.canShare && navigator.canShare({files})) navigator.share({files, title}).then(()=>done('shared'), err=>{ if(err && err.name!=='AbortError') downloadAll(); });
   else downloadAll();
   $('#need').hidden=true;
 }

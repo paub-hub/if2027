@@ -141,7 +141,7 @@ const form = $('#f'), roundsEl = $('#rounds');
 const famOptions = '<option value="">Familia</option>' + EX.families.map(f=>`<option>${f}</option>`).join('');
 form.lt_fam.innerHTML = famOptions;
 
-function trickRow(r, data={}){
+function trickRow(data={}){
   const d = document.createElement('div'); d.className='trick';
   d.innerHTML = `<span class="i"></span>
     <input class="t-name" type="text" aria-label="Truco" placeholder="Truco">
@@ -176,8 +176,8 @@ function buildRounds(state){
     const list = w.querySelector('.tricks');
     const tr = s.tricks?.length ? s.tricks : Array.from({length:EX.tricksPerRound},()=>({}));
     roundsEl.appendChild(w);
-    tr.forEach(t=>list.appendChild(trickRow(r,t))); renumber(list); setTimeout(syncSel);
-    w.querySelector('.add').onclick = () => { list.appendChild(trickRow(r)); renumber(list); list.lastChild.querySelector('input').focus(); save(); };
+    tr.forEach(t=>list.appendChild(trickRow(t))); renumber(list); setTimeout(syncSel);
+    w.querySelector('.add').onclick = () => { list.appendChild(trickRow()); renumber(list); list.lastChild.querySelector('input').focus(); save(); };
   }
 }
 
@@ -208,9 +208,9 @@ form.addEventListener('input', e=>{ if(e.target.tagName==='TEXTAREA') grow(e.tar
 form.addEventListener('change', save);
 const dlg=$('#infoDlg'); $('#infoBtn').onclick=()=>dlg.showModal(); $('#infoClose').onclick=$('#infoOk').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
-$('#reset').onclick = () => { if(confirm('¿Vaciar todo el ejercicio? No se puede deshacer.')){ tried=false; hideResult(); localStorage.removeItem(KEY); resetForm(form); buildRounds(null); grow(form.justificacion); resetStatus(); } };
+$('#reset').onclick = () => { if(confirm('¿Vaciar todo el ejercicio? No se puede deshacer.')){ tried=false; hideResult(); localStorage.removeItem(KEY); resetForm(form); buildRounds(null); grow(form.justificacion); form.fecha.value=todayISO(); resetStatus(); } };
 load(); grow(form.justificacion); syncSel();
-if(!form.fecha.value) form.fecha.valueAsDate = new Date();
+if(!form.fecha.value) form.fecha.value = todayISO();
 
 /* ===== PDF (jsPDF, texto real, A4; base en pdfKit) ===== */
 function buildPDF(d, jsPDF){
@@ -239,33 +239,37 @@ function buildPDF(d, jsPDF){
     const rows = r.tricks.filter(t=>t.name||t.fam||t.lvl);
     const rl = (rows.length?rows:[{}]).map(t=>Math.max(lines(t.name,10,rowW[0]).length, lines(t.fam,10,rowW[1]).length, lines(t.lvl,10,rowW[2]).length));
     const anyCombo = rows.some((t,k)=>t.link&&k<rows.length-1);
-    const h = IN+12 + 7 + 6.5 + rl.reduce((a,n)=>a+n*lh(10)+3,0) + IN-4;
-    top = card('Ronda '+(i+1), 'R'+(i+1), h);
-    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text('FILAS', M+IN, K.y);
-    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(r.filas||'—', M+IN+12, K.y);
-    if(anyCombo) K.comboLegend();
-    K.y+=7;
-    doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED);
-    doc.text('TRUCO', cN, K.y); doc.text('FAMILIA', cF, K.y); doc.text('NIVEL', cL, K.y); K.y+=2;
-    doc.setDrawColor(...INK); doc.setLineWidth(0.2); doc.line(M+IN, K.y, W-M-IN, K.y); K.y+=4.5;
-    const L=(rows.length?rows:[{}]);
-    L.forEach((t,k)=>{
-      const inC = (t.link&&k<L.length-1) || (k>0&&L[k-1].link);
-      if(inC){ doc.setFillColor(...INK); doc.roundedRect(M+IN-1.2, K.y-3.6, 5,5,0.8,0.8,'F');
-        if(t.link&&k<L.length-1){ doc.setDrawColor(...INK); doc.setLineWidth(0.8); doc.line(M+IN+1.3, K.y+1.4, M+IN+1.3, K.y+rl[k]*lh(10)+3-3.6); } }
-      doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...(inC?AMBER:MUTED)); doc.text(String(k+1), M+IN+1.3, K.y, {align:'center'});
-      doc.setFont('helvetica','normal'); doc.setTextColor(...INK);
-      doc.text(lines(t.name,10,rowW[0]), cN, K.y); doc.text(lines(t.fam,10,rowW[1]), cF, K.y); doc.text(lines(t.lvl,10,rowW[2]), cL, K.y);
-      K.y += rl[k]*lh(10)+3;
-    });
-    K.y = top+h+6;
+    // Si la ronda no cabe en una página, se parte en tarjetas «(cont.)»
+    const L=(rows.length?rows:[{}]), rh=k=>rl[k]*lh(10)+3, head=IN+12+7+6.5, foot=IN-4, room=H-14-18-6-head-foot;
+    for(let k0=0; k0<L.length;){
+      let n=0, sum=0; while(k0+n<L.length && (n===0 || sum+rh(k0+n)<=room)){ sum+=rh(k0+n); n++; }
+      const h = head + sum + foot;
+      top = card('Ronda '+(i+1)+(k0?' (cont.)':''), 'R'+(i+1), h);
+      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text('FILAS', M+IN, K.y);
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(r.filas||'—', M+IN+12, K.y);
+      if(anyCombo) K.comboLegend();
+      K.y+=7;
+      doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED);
+      doc.text('TRUCO', cN, K.y); doc.text('FAMILIA', cF, K.y); doc.text('NIVEL', cL, K.y); K.y+=2;
+      doc.setDrawColor(...INK); doc.setLineWidth(0.2); doc.line(M+IN, K.y, W-M-IN, K.y); K.y+=4.5;
+      for(let k=k0; k<k0+n; k++){ const t=L[k];
+        const inC = (t.link&&k<L.length-1) || (k>0&&L[k-1].link);
+        if(inC){ doc.setFillColor(...INK); doc.roundedRect(M+IN-1.2, K.y-3.6, 5,5,0.8,0.8,'F');
+          if(t.link&&k<k0+n-1){ doc.setDrawColor(...INK); doc.setLineWidth(0.8); doc.line(M+IN+1.3, K.y+1.4, M+IN+1.3, K.y+rl[k]*lh(10)+3-3.6); } }
+        doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...(inC?AMBER:MUTED)); doc.text(String(k+1), M+IN+1.3, K.y, {align:'center'});
+        doc.setFont('helvetica','normal'); doc.setTextColor(...INK);
+        doc.text(lines(t.name,10,rowW[0]), cN, K.y); doc.text(lines(t.fam,10,rowW[1]), cF, K.y); doc.text(lines(t.lvl,10,rowW[2]), cL, K.y);
+        K.y += rl[k]*lh(10)+3;
+      }
+      K.y = top+h+6; k0+=n;
+    }
   });
 
   // 04 last trick
-  top = card('Last trick','04', 34);
-  const q4=(CW-2*IN-18)/4;
+  const q4=(CW-2*IN-18)/4, ltH=Math.max(34, IN+12+Math.max(...[d.lt.name,d.lt.fam,d.lt.lvl,d.lt.conos].map(v=>fh(v,q4)))+IN-4);
+  top = card('Last trick','04', ltH);
   ['Truco','Familia','Nivel','Nº de conos'].forEach((L,i)=>field(L,[d.lt.name,d.lt.fam,d.lt.lvl,d.lt.conos][i],M+IN+i*(q4+6),q4));
-  K.y=top+34+6;
+  K.y=top+ltH+6;
 
   // 05 justificación (puede partirse en páginas)
   const jl = lines(d.justificacion, 10, CW-2*IN);
@@ -284,19 +288,20 @@ function buildPDF(d, jsPDF){
 }
 /*END_PDF*/
 // Todos los campos son obligatorios para enviar
+const outOfRange = e => e.type==='number' && (+e.value<+e.min || +e.value>+e.max);
 function missing(){
-  const m=[...form.querySelectorAll('input[name],select[name],textarea[name],.t-name,.t-fam,.t-lvl')].filter(e=>!e.value.trim() || (e.type==='email' && !EMAIL_RE.test(e.value.trim())));
+  const m=[...form.querySelectorAll('input[name],select[name],textarea[name],.t-name,.t-fam,.t-lvl')].filter(e=>!e.value.trim() || (e.type==='email' && !EMAIL_RE.test(e.value.trim())) || outOfRange(e));
   roundsEl.querySelectorAll('.round').forEach(w=>{ if(!w._filas.length) m.push(w.querySelector('.chips')); });
   return byPosition(m);
 }
-let tried=false, msgOn=false;
-form.addEventListener('input',()=>{ msgOn=false; });
+let tried=false;
 function check(){
   const m=missing(); document.querySelectorAll('.invalid').forEach(e=>e.classList.remove('invalid'));
   if(tried) m.forEach(e=>e.classList.add('invalid'));
-  const box=$('#need'); if(msgOn) return m; box.hidden = !(tried && m.length); $('#goField').hidden=false; $('#needSub').hidden=false;
-  if(tried && m.length){ const badMail = m.includes(form.email) && form.email.value.trim();
-    $('#needTxt').textContent = (m.length===1 ? '1 campo sin rellenar' : m.length+' campos sin rellenar') + (badMail ? ' (revisa el email).' : '.'); }
+  const box=$('#need'); box.hidden = !(tried && m.length);
+  if(tried && m.length){ const filled = e => m.includes(e) && e.value.trim(), why=[];
+    if(filled(form.email)) why.push('el email'); if(filled(form.edad)) why.push('la edad (de '+form.edad.min+' a '+form.edad.max+')'); if(filled(form.lt_conos)) why.push('el nº de conos (de '+form.lt_conos.min+' a '+form.lt_conos.max+')');
+    $('#needTxt').textContent = (m.length===1 ? '1 campo sin rellenar o incorrecto' : m.length+' campos sin rellenar o incorrectos') + '.' + (why.length ? ' Revisa '+listY(why)+'.' : ''); }
   return m;
 }
 ['input','change','click'].forEach(ev=>form.addEventListener(ev,()=>requestAnimationFrame(check)));
@@ -320,11 +325,13 @@ function summary(d){
   const lt = `${d.lt.name} (${d.lt.fam}, ${d.lt.lvl}) · ${d.lt.conos} conos`;
   return {rondas, lt};
 }
+function deliverPDF(){ const x=ready(); if(!x) return;
+  deliverFiles([[x.doc.output('blob'), x.name, 'application/pdf']], x.name, how=>result('ok', (how==='shared'?'PDF compartido.':'PDF descargado.')+' Entrégalo a tu formador.', {label:'Descargar otra vez', run:deliverPDF})); }
 let sending=false;
 $('#send').onclick = async () => {
   if(sending) return;
   const r=ready(); if(!r) return;
-  if(!EX.submitUrl){ result('soon','El envío todavía no está activo. Tu ejercicio queda guardado en este navegador. De momento, descarga el PDF y entrégalo a tu formador.', {label:'Descargar PDF', run:()=>{ const x=ready(); if(x){ $('#result').hidden=false; deliverFiles([[x.doc.output('blob'), x.name, 'application/pdf']], x.name); } }}); return; }
+  if(!EX.submitUrl){ result('soon','El envío todavía no está activo. Tu ejercicio queda guardado en este navegador. De momento, descarga el PDF y entrégalo a tu formador.', {label:'Descargar PDF', run:deliverPDF}); return; }
   const {d, doc, name}=r, sm=summary(d), btn=$('#send');
   const payload = { ejercicio:EX.id, titulo:EX.title, nombre:d.nombre, email:d.email, fecha:d.fecha, edad:d.edad, nivel:d.nivel,
     contexto:d.contexto, rondas:sm.rondas, lastTrick:sm.lt, justificacion:d.justificacion, filename:name,

@@ -139,16 +139,19 @@ const EX = {
 const form = $('#f'), audio = $('#audio');
 const opt = (ph, list, suf='') => `<option value="">${ph}</option>` + list.map(v=>`<option value="${v}">${v}${suf}</option>`).join('');
 let meta = null;   // {name,type,size,dur}
+// Duración redondeada al segundo: un mp3 de 120,03 s cuenta como 2:00
+const secs = d => isFinite(d) ? Math.round(d) : NaN;
+const durOK = d => secs(d)>=EX.minDur && secs(d)<=EX.maxDur;
 
 /* ----- Filas editables genéricas ----- */
-function timeField(cls, val, label, short){
-  return `<div class="tf ${cls}"${short?` data-l="${short}"`:''}><input type="text" class="req t" inputmode="numeric" placeholder="0:00" aria-label="${label}" value="${val||''}"><button type="button" class="mark" title="Marcar el segundo actual de la música" aria-label="Marcar el segundo actual">${CLOCK_SVG}</button></div>`;
+function timeField(cls, label, short){
+  return `<div class="tf ${cls}"${short?` data-l="${short}"`:''}><input type="text" class="req t" inputmode="decimal" placeholder="0:00" aria-label="${label}"><button type="button" class="mark" title="Marcar el segundo actual de la música" aria-label="Marcar el segundo actual">${CLOCK_SVG}</button></div>`;
 }
 const TPL = {
-  an: d => `<span class="i"></span>${timeField('c-a', d.a, 'Empieza en', 'Inicio')}${timeField('c-b', d.b, 'Acaba en', 'Fin')}<span class="dur none" aria-label="Duración"><small>Dura</small><b>–</b></span>
+  an: () => `<span class="i"></span>${timeField('c-a', 'Empieza en', 'Inicio')}${timeField('c-b', 'Acaba en', 'Fin')}<span class="dur none" aria-label="Duración"><small>Dura</small><b>–</b></span>
     <select class="req c-r" aria-label="Ritmo">${opt('Ritmo', EX.ritmos)}</select>
-    <select class="req c-f" aria-label="Fila">${opt('Fila', EX.rows, ' cm')}</select><button type="button" class="del" aria-label="Quitar" title="Quitar">${TRASH_SVG}</button><p class="rowerr" role="alert" hidden></p>`,
-  mo: d => `<span class="i"></span>${timeField('c-a', d.a, 'Segundo')}
+    <select class="req c-f" aria-label="Fila">${opt('Fila', EX.rows, ' cm')}</select><button type="button" class="del" aria-label="Quitar" title="Quitar">${TRASH_SVG}</button><p class="rowerr" aria-live="polite" hidden></p>`,
+  mo: () => `<span class="i"></span>${timeField('c-a', 'Segundo')}
     <select class="req c-b" aria-label="Tipo">${opt('Tipo', EX.momentos)}</select>
     <input type="text" class="req c-c" placeholder="Escribe aquí" aria-label="Qué haces"><button type="button" class="del" aria-label="Quitar" title="Quitar">${TRASH_SVG}</button>`,
   te: d => `<span class="i"></span><input type="text" class="req c-n" placeholder="Truco" aria-label="Truco">
@@ -162,6 +165,7 @@ function addRow(k, d={}){
   const el=document.createElement('div'); el.className='row'; el.innerHTML=TPL[k](d);
   FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); const inp=x.tagName==='DIV'?x.querySelector('input'):x; if(d[f]!=null) inp.value=d[f]; });
   el.querySelector('.del').onclick=()=>{ if(list(k).children.length>1){ if(k==='te') el.previousElementSibling?.classList.remove('linked'); if(k==='an'){ const pv=el.previousElementSibling, nx=el.nextElementSibling; if(pv&&nx) nx.querySelector('.c-a input').value=pv.querySelector('.c-b input').value; } el.remove(); refresh(); save(); } };
+  el.querySelectorAll('input.t').forEach(x=>x.addEventListener('change',()=>normT(x)));
   el.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{ if(!audio.src) return; b.previousElementSibling.value=fmt(audio.currentTime); b.previousElementSibling.dispatchEvent(new Event('input',{bubbles:true})); });
   if(k==='te') addLink(el, d.link, ()=>{ refresh(); save(); });
   list(k).appendChild(el); return el;
@@ -177,8 +181,6 @@ $('#anAdd').onclick=()=>{ const last=list('an').lastElementChild, a=last?last.qu
 list('an').addEventListener('input',e=>{ const row=e.target.closest('.row'); if(!row) return;
   if(e.target.closest('.c-b')){ const nx=row.nextElementSibling; if(nx) nx.querySelector('.c-a input').value=e.target.value; }
   else if(e.target.closest('.c-a')){ const pv=row.previousElementSibling; if(pv) pv.querySelector('.c-b input').value=e.target.value; } });
-/* Cada parte acaba donde empieza la siguiente; la última, al final de la música */
-function withEnd(an){ return an; }
 /* Errores de tiempo por parte: fin antes del inicio, o solape con una parte anterior */
 function anErrors(){
   const rows=[...list('an').children], iv=[];
@@ -199,11 +201,11 @@ $('#teAdd').onclick=()=>{ addRow('te').querySelector('input').focus(); refresh()
 /* ----- Comprobaciones visibles ----- */
 function fileChecks(){
   const st = (k, s) => { const li=$('#checks [data-k='+k+']'); li.className=s; li.querySelector('.ic').textContent = s==='ok'?'✓':s?'!':li.dataset.n||li.querySelector('.ic').textContent; };
-  if(!meta){ ['dur','fmt','name'].forEach((k,i)=>{ const li=$('#checks [data-k='+k+']'); li.className=''; li.querySelector('.ic').textContent=i+1; }); return; }
-  st('dur', meta.dur>=EX.minDur && meta.dur<=EX.maxDur ? 'ok':'bad');
+  if(!meta){ ['dur','fmt','name'].forEach((k,i)=>{ const li=$('#checks [data-k='+k+']'); li.className=''; li.querySelector('.ic').textContent=i+1; }); $('#checks [data-k=dur]').lastChild.textContent='Entre 1:45 y 2:00'; return; }
+  st('dur', durOK(meta.dur) ? 'ok':'bad');
   st('fmt', /\.mp3$/i.test(meta.name) || meta.type==='audio/mpeg' ? 'ok':'bad');
   st('name', /^Classic-[^-]+-[^-]+-[^-]+\.mp3$/i.test(meta.name) ? 'ok':'warn');
-  $('#checks [data-k=dur]').lastChild.textContent = 'Entre 1:45 y 2:00' + (isFinite(meta.dur)?' (dura '+fmt(meta.dur)+')':'');
+  $('#checks [data-k=dur]').lastChild.textContent = 'Entre 1:45 y 2:00' + (isFinite(meta.dur)?' (dura '+fmt(secs(meta.dur))+')':'');
 }
 function analysisChecks(){
   document.querySelectorAll('#anRows .tbad').forEach(x=>x.classList.remove('tbad'));
@@ -217,7 +219,7 @@ function analysisChecks(){
     endCheck(an)];
   setChecks($('#anChecks'), items);
 }
-function endCheck(an){ const D=meta&&isFinite(meta.dur)?Math.floor(meta.dur):null, e=parseT(an.length?an[an.length-1].b:''); const txt='La última parte acaba al final'+(D!=null?' ('+fmt(D)+')':'');
+function endCheck(an){ const D=meta&&isFinite(meta.dur)?secs(meta.dur):null, e=parseT(an.length?an[an.length-1].b:''); const txt='La última parte acaba al final'+(D!=null?' ('+fmt(D)+')':'');
   if(D==null||e==null) return ['',txt]; return [Math.abs(e-D)<=1?'ok':'bad',txt]; }
 function techChecks(){
   const te=rowsData('te').filter(r=>r.n), fams=new Set(te.map(r=>r.f).filter(Boolean)), rows=new Set(te.map(r=>r.r).filter(Boolean));
@@ -232,7 +234,7 @@ function techChecks(){
 function totalDur(){ const an=rowsData('an'); return (meta&&isFinite(meta.dur)&&meta.dur) || Math.max(0,...an.map(r=>Math.max(parseT(r.a)||0,parseT(r.b)||0))) || 120; }
 function drawTL(){
   const tl=$('#tl'), D=totalDur(); let h='';
-  withEnd(rowsData('an')).forEach((r,i)=>{ const a=parseT(r.a), b=parseT(r.b); if(a==null||b==null||b<=a) return;
+  rowsData('an').forEach((r,i)=>{ const a=parseT(r.a), b=parseT(r.b); if(a==null||b==null||b<=a) return;
     h+=`<div class="seg r${r.f||0}" style="left:${a/D*100}%;width:${Math.min(b-a,D-a)/D*100}%">${r.f?r.f+' cm':'P'+(i+1)}</div>`; });
   rowsData('mo').forEach((m,i)=>{ const t=parseT(m.a); if(t==null) return; h+=`<div class="mk" style="left:${Math.min(t/D,1)*100}%" title="${m.b||''}">${i+1}</div>`; });
   if(audio.src) h+=`<div class="ph" id="ph" style="left:${(audio.currentTime||0)/D*100}%"></div>`;
@@ -254,14 +256,14 @@ function useBlob(blob, m){
   audioBlob=blob;
   if(audio.src) URL.revokeObjectURL(audio.src);
   audio.src=URL.createObjectURL(blob); audio.hidden=false; $('#nofile').hidden=true;
-  meta=m; $('#fname').innerHTML=`${m.name.replace(/</g,'&lt;')}<small>${(m.size/1048576).toFixed(1)} MB${isFinite(m.dur)?' · '+fmt(m.dur):''}</small>`;
+  meta=m; $('#fname').innerHTML=`${m.name.replace(/</g,'&lt;')}<small>${(m.size/1048576).toFixed(1)} MB${isFinite(m.dur)?' · '+fmt(secs(m.dur)):''}</small>`;
   $('#drop').classList.remove('invalid'); refresh();
 }
 $('#fileBtn').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
   const probe=new Audio(); probe.preload='metadata';
-  const done=dur=>{ const m={name:f.name,type:f.type,size:f.size,dur}; useBlob(f,m); save(); IDB.put(FKEY,f).catch(()=>{}); URL.revokeObjectURL(probe.src); };
+  const done=dur=>{ const m={name:f.name,type:f.type,size:f.size,dur}; useBlob(f,m); save(); IDB.put(FKEY,f).catch(()=>{ $('#fname small').textContent+=' · No se ha podido guardar en este navegador: si recargas, súbelo otra vez.'; }); URL.revokeObjectURL(probe.src); };
   probe.onloadedmetadata=()=>done(probe.duration); probe.onerror=()=>done(NaN);
   probe.src=URL.createObjectURL(f); e.target.value='';
 };
@@ -269,7 +271,7 @@ $('#file').onchange=e=>{
 /* ----- Estado y guardado local ----- */
 function collect(){
   const v=n=>form[n].value.trim();
-  return { nombre:v('nombre'), email:v('email'), fecha:form.fecha.value, enlace:v('enlace'), meta, an:withEnd(rowsData('an')), mo:rowsData('mo'), te:rowsData('te') };
+  return { nombre:v('nombre'), email:v('email'), fecha:form.fecha.value, enlace:v('enlace'), meta, an:rowsData('an'), mo:rowsData('mo'), te:rowsData('te') };
 }
 const KEY='tecu-'+EX.id;
 const save=autosaver(KEY, collect);
@@ -285,9 +287,9 @@ function load(){
 }
 form.addEventListener('input',()=>{ refresh(); save(); });
 form.addEventListener('change',()=>{ refresh(); save(); });
-$('#reset').onclick=()=>{ if(confirm('¿Vaciar todo el ejercicio? No se puede deshacer.')){ tried=false; hideResult(); try{ localStorage.removeItem(KEY); }catch(e){} IDB.del(FKEY).catch(()=>{}); resetForm(form); meta=null; audioBlob=null; audio.removeAttribute('src'); audio.hidden=true; $('#nofile').hidden=false; $('#fname').innerHTML='Ningún archivo<small>La canción ya cortada, lista para competir.</small>'; build(null); form.fecha.valueAsDate=new Date(); refresh(); resetStatus(); } };
+$('#reset').onclick=()=>{ if(confirm('¿Vaciar todo el ejercicio? No se puede deshacer.')){ tried=false; hideResult(); try{ localStorage.removeItem(KEY); }catch(e){} IDB.del(FKEY).catch(()=>{}); resetForm(form); meta=null; audioBlob=null; audio.pause(); if(audio.src) URL.revokeObjectURL(audio.src); audio.removeAttribute('src'); audio.load(); audio.hidden=true; $('#nofile').hidden=false; $('#fname').innerHTML='Ningún archivo<small>La canción ya cortada, lista para competir.</small>'; build(null); form.fecha.value=todayISO(); refresh(); resetStatus(); } };
 load();
-if(!form.fecha.value) form.fecha.valueAsDate=new Date();
+if(!form.fecha.value) form.fecha.value=todayISO();
 
 /* ===== PDF (jsPDF, texto real, A4) ===== */
 function buildPDF(d, jsPDF){
@@ -301,6 +303,7 @@ function buildPDF(d, jsPDF){
       const head=IN+12+(first?extraH:0)+8.5, room=H-14-K.y-head-IN-3;
       let n=0, sum=0; while(i+n<R.length && sum+R[i+n].h<=room){ sum+=R[i+n].h; n++; }
       if(n<Math.min(3,R.length-i) && K.y>30){ doc.addPage(); K.bg(); continue; }
+      if(!n){ n=1; sum=R[i].h; }
       const h=head+sum+IN-3, top=card(first?title:title+' (cont.)', num, h);
       if(first && extra) extra();
       doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED);
@@ -365,7 +368,7 @@ function badField(e){
 }
 function missing(){
   const m=[...form.querySelectorAll('input[name],select[name],.req')].filter(badField);
-  const fileBad=!meta || !(meta.dur>=EX.minDur && meta.dur<=EX.maxDur) || !(/\.mp3$/i.test(meta.name)||meta.type==='audio/mpeg');
+  const fileBad=!meta || !durOK(meta.dur) || !(/\.mp3$/i.test(meta.name)||meta.type==='audio/mpeg');
   if(fileBad) m.push($('#drop'));
   anErrors().forEach(e=>e.fields.forEach(x=>{ if(!m.includes(x)) m.push(x); }));
   if(endCheck(rowsData('an'))[0]==='bad'){ const x=list('an').lastElementChild.querySelector('.c-b input'); if(!m.includes(x)) m.push(x); }
@@ -376,8 +379,9 @@ function check(){
   const m=missing(); document.querySelectorAll('.invalid').forEach(e=>e.classList.remove('invalid'));
   if(tried) m.forEach(e=>e.classList.add('invalid'));
   const box=$('#need'); box.hidden=!(tried&&m.length);
-  if(tried&&m.length){ const f=m.includes($('#drop'));
-    $('#needTxt').textContent=(m.length===1?'1 campo sin rellenar o incorrecto':m.length+' campos sin rellenar o incorrectos')+(f?' (revisa el archivo de música).':'.'); }
+  if(tried&&m.length){ const why=[]; if(m.includes($('#drop'))) why.push('el archivo de música');
+    if(m.includes(form.email)&&form.email.value.trim()) why.push('el email'); if(m.includes(form.enlace)&&form.enlace.value.trim()) why.push('el enlace (empieza por https://)');
+    $('#needTxt').textContent=(m.length===1?'1 campo sin rellenar o incorrecto':m.length+' campos sin rellenar o incorrectos')+'.'+(why.length?' Revisa '+listY(why)+'.':''); }
   return m;
 }
 ['input','change','click'].forEach(ev=>form.addEventListener(ev,()=>requestAnimationFrame(check)));
@@ -396,8 +400,11 @@ $('#send').onclick=()=>{
 function deliver(blob,name){
   const mp3Name=(meta&&meta.name)||'Classic.mp3', both=[[blob,name,'application/pdf']];
   if(audioBlob) both.push([audioBlob,mp3Name,'audio/mpeg']);
-  deliverFiles(both, name);
-  if(!audioBlob) result('err','Se ha descargado el PDF, pero no se encuentra el mp3: vuelve a subirlo en el apartado 02.');
+  const again={label:'Descargar otra vez', run:()=>{ const x=ready(); if(x) deliver(x.doc.output('blob'), x.name); }};
+  deliverFiles(both, name, how=>{
+    if(!audioBlob) return result('err','Falta el mp3: vuelve a subirlo en el apartado 02 y descarga otra vez.', again);
+    result('ok', how==='shared' ? 'PDF y mp3 compartidos. Entrégalos juntos a tu formador.'
+      : 'PDF y mp3 descargados. Si el navegador pregunta, permite descargar varios archivos. Entrégalos juntos a tu formador.', again); });
 }
 </script>
 </body>
