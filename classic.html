@@ -433,6 +433,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 
   .block{position:relative; background:var(--white); border-radius:var(--radius); padding:12px; margin:0 0 28px; box-shadow:0 14px 34px rgba(0,0,0,.14)}
   .block-inner{border:2.5px dashed var(--dash); border-radius:12px; padding:clamp(20px,3.5vw,40px)}
+  .sub-sep{border:0; border-top:2.5px dashed var(--dash); margin:clamp(32px,4.5vw,48px) calc(-1 * clamp(20px,3.5vw,40px))}
   .block-head{display:flex; align-items:baseline; gap:16px; margin-bottom:20px; flex-wrap:wrap}
   .num{font:700 clamp(36px,5vw,56px)/1 Roboto,sans-serif}
   .block-head h2{font:700 clamp(18px,2vw,22px)/1.2 "Open Sans",sans-serif; text-transform:uppercase; margin:0; letter-spacing:.3px}
@@ -487,7 +488,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .rows{display:flex; flex-direction:column; gap:12px}
   .cols,.row{display:grid; gap:10px; align-items:center}
   .cols{font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px}
-  .t-an .cols,.t-an .row{grid-template-columns:32px repeat(3,minmax(0,1fr)) 40px}
+  .t-an .cols,.t-an .row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 76px minmax(0,1fr) minmax(0,1fr) 40px}
+  .dur{font:700 17px Roboto,sans-serif; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .dur.none{color:#BDBDBD}
+  .dur small{display:none; font:700 12px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); margin-right:6px}
+  .tf[data-l]::before{content:attr(data-l); display:none; position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); pointer-events:none}
   .t-mo .cols,.t-mo .row{grid-template-columns:32px 130px 210px minmax(0,1fr) 40px}
   .t-te .cols,.t-te .row{grid-template-columns:32px minmax(0,1fr) 170px 120px 130px 40px}
   .row>*{min-width:0}
@@ -497,6 +502,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .mark{position:absolute; right:7px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:10px; border:0; background:var(--ink); color:var(--amber); cursor:pointer; display:grid; place-content:center}
   .mark svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
   .mark[disabled]{opacity:.25; cursor:not-allowed}
+  .tbad{border-color:#C62828 !important; background-color:#FFF1F0 !important}
+  .rowerr{grid-column:1/-1; margin:0; display:flex; align-items:flex-start; gap:8px; color:#C62828; font-size:14px; font-weight:600; line-height:1.4}
+  .rowerr[hidden]{display:none}
+  .rowerr .ic{flex:none; width:20px; height:20px; border-radius:50%; background:#C62828; color:#fff; display:grid; place-content:center; font:700 12px Roboto,sans-serif; margin-top:1px}
   .del{width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:#C62828; cursor:pointer; display:grid; place-content:center; padding:0}
   .del svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
   .del:hover{background:#FFF1F0}
@@ -537,8 +546,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .cols{display:none}
     .rows{gap:0}
     .row{padding:12px 0; border-bottom:1px solid var(--line); row-gap:8px}
-    .t-an .row{grid-template-columns:28px repeat(3,minmax(0,1fr)) 36px; grid-template-areas:"i a r f d"}
-    .t-an .c-a{grid-area:a} .t-an .c-r{grid-area:r} .t-an .c-f{grid-area:f}
+    .t-an .row{grid-template-columns:28px 1fr 1fr 96px 36px; grid-template-areas:"i a b u d" ". r f f ."}
+    .t-an .c-a{grid-area:a} .t-an .c-b{grid-area:b} .t-an .c-r{grid-area:r} .t-an .c-f{grid-area:f} .t-an .dur{grid-area:u} .dur small{display:inline}
+    .tf[data-l]::before{display:block} .tf[data-l] input{padding-left:64px}
     .t-mo .row{grid-template-columns:28px 140px 1fr 36px; grid-template-areas:"i a b d" ". c c ."}
     .t-mo .c-a{grid-area:a} .t-mo .c-b{grid-area:b} .t-mo .c-c{grid-area:c}
     .t-te .row{grid-template-columns:28px 1fr 1fr 1fr 36px; grid-template-areas:"i n n n d" ". f l r ."}
@@ -549,17 +559,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     body{font-size:16px}
     .topbar{font-size:13px; line-height:1.35} .topbar-in{padding:12px 14px} .topbar .sub{display:block} .topbar .dot{display:none} .topbar .right{display:none}
     .player{top:58px}
-    .t-an .row{grid-template-columns:32px 1fr 1fr; grid-template-areas:"i a a" ". r f"}
-    .t-an .c-a{width:140px}
+    .t-an .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i u" "a b" "r f"; row-gap:10px}
+    .t-an .row .i{text-align:left; font-size:16px; color:var(--ink); align-self:center; min-height:46px; display:flex; align-items:center}
+    .t-an .row .i::before{content:"Parte\00a0"}
+    .t-an .dur{justify-self:end; align-self:center; margin-right:56px}
+    .t-an .tf[data-l]{padding-top:20px}
+    .t-an .tf[data-l]::before{top:0; left:2px; transform:none}
+    .t-an .tf[data-l] input{padding-left:12px}
+    .t-an .tf[data-l] .mark{top:calc(50% + 10px)}
     .t-mo .row{grid-template-columns:32px 1fr; grid-template-areas:"i a" ". b" ". c"}
     .t-te .row{grid-template-columns:32px 1fr 1fr; grid-template-areas:"i n n" ". f f" ". l r"}
     .t-te .c-n{width:calc(100% - 54px)}
     .row{position:relative}
-    .row .del{position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
+    .row .del{grid-area:auto; position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
     .t-mo .c-a{width:140px}
     .crit li{grid-template-columns:40px 1fr; row-gap:4px} .crit li span:last-child{grid-column:2}
     .btn{width:100%} .linkbtn.reset{margin:0 auto}
-    .block{padding:8px} .block-inner{padding:20px 14px}
+    .block{padding:8px} .block-inner{padding:20px 14px} .sub-sep{margin:32px -14px}
     input[type=text],input[type=email],input[type=url],input[type=date],select,textarea{font-size:16px; padding:10px 12px}
     input[type=text],input[type=email],input[type=url],input[type=date],select{height:46px; padding-top:0; padding-bottom:0; line-height:42px}
     .tf input{padding-right:44px} .mark{width:34px; height:34px}
@@ -622,7 +638,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     <!-- 03 -->
     <section class="block"><div class="block-inner">
       <div class="block-head"><span class="num">03</span><div><h2>Análisis de la música</h2><span class="bar"></span></div></div>
-      <p class="hint">Escucha el archivo cortado y divídelo en partes según el ritmo. A cada parte, su fila: rápida › 50 cm, intermedia › 80 cm, lenta › 120 cm. Marca solo dónde empieza cada parte (el reloj apunta el segundo que suena): acaba donde empieza la siguiente, y la última, al final de la música.</p>
+      <p class="hint">Escucha el archivo cortado y divídelo en partes según el ritmo. A cada parte, su fila: rápida › 50 cm, intermedia › 80 cm, lenta › 120 cm. Marca dónde empieza y dónde acaba cada parte (el reloj apunta el segundo que suena). El final de una parte es el inicio de la siguiente: si cambias uno, se cambia el otro. La última acaba al final de la música.</p>
       <div class="player" id="player">
         <div class="nofile" id="nofile">Sube el archivo cortado (apartado 02) para escucharlo aquí.</div>
         <audio id="audio" controls preload="metadata" hidden></audio>
@@ -630,15 +646,14 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div class="tl-legend"><span><i style="background:var(--ink)"></i>50 cm</span><span><i style="background:var(--amber);outline:1px solid rgba(0,0,0,.15)"></i>80 cm</span><span><i style="background:#BDBDBD"></i>120 cm</span><span>● Momentos especiales</span></div>
       </div>
       <div class="t-an">
-        <div class="cols"><span></span><span>Empieza en</span><span>Ritmo</span><span>Fila</span><span></span></div>
+        <div class="cols"><span></span><span>Empieza en</span><span>Acaba en</span><span>Dura</span><span>Ritmo</span><span>Fila</span><span></span></div>
         <div class="rows" id="anRows"></div>
         <button type="button" class="add" id="anAdd">+ Parte</button>
       </div>
       <ul class="checks" id="anChecks"></ul>
-    </div></section>
 
-    <!-- 04 -->
-    <section class="block"><div class="block-inner">
+      <!-- 04 (misma tarjeta que el 03: el reproductor sigue visible) -->
+      <hr class="sub-sep">
       <div class="block-head"><span class="num">04</span><div><h2>Momentos especiales</h2><span class="bar"></span></div></div>
       <p class="hint">Señala los momentos de la música que vas a aprovechar para la parte artística y describe qué haces en cada uno.</p>
       <div class="t-mo">
@@ -646,10 +661,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div class="rows" id="moRows"></div>
         <button type="button" class="add" id="moAdd">+ Momento</button>
       </div>
-    </div></section>
 
-    <!-- 05 -->
-    <section class="block"><div class="block-inner">
+      <!-- 05 (misma tarjeta que el 03: el reproductor sigue visible) -->
+      <hr class="sub-sep">
       <div class="block-head"><span class="num">05</span><div><h2>Técnica</h2><span class="bar"></span></div></div>
       <p class="hint">Los trucos del Classic, en el orden en que se hacen: familia, nivel de la matriz y fila.</p>
       <div class="t-te">
@@ -707,13 +721,13 @@ const parseT = v => { const m=/^(\d{1,2}):([0-5]\d)$/.exec((v||'').trim()); retu
 let meta = null;   // {name,type,size,dur}
 
 /* ----- Filas editables genéricas ----- */
-function timeField(cls, val, label){
-  return `<div class="tf ${cls}"><input type="text" class="req t" inputmode="numeric" placeholder="0:00" aria-label="${label}" value="${val||''}"><button type="button" class="mark" title="Marcar el segundo actual de la música" aria-label="Marcar el segundo actual">${CLOCK}</button></div>`;
+function timeField(cls, val, label, short){
+  return `<div class="tf ${cls}"${short?` data-l="${short}"`:''}><input type="text" class="req t" inputmode="numeric" placeholder="0:00" aria-label="${label}" value="${val||''}"><button type="button" class="mark" title="Marcar el segundo actual de la música" aria-label="Marcar el segundo actual">${CLOCK}</button></div>`;
 }
 const TPL = {
-  an: d => `<span class="i"></span>${timeField('c-a', d.a, 'Empieza en')}
+  an: d => `<span class="i"></span>${timeField('c-a', d.a, 'Empieza en', 'Inicio')}${timeField('c-b', d.b, 'Acaba en', 'Fin')}<span class="dur none" aria-label="Duración"><small>Dura</small><b>–</b></span>
     <select class="req c-r" aria-label="Ritmo">${opt('Ritmo', EX.ritmos)}</select>
-    <select class="req c-f" aria-label="Fila">${opt('Fila', EX.rows, ' cm')}</select><button type="button" class="del" aria-label="Quitar" title="Quitar"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`,
+    <select class="req c-f" aria-label="Fila">${opt('Fila', EX.rows, ' cm')}</select><button type="button" class="del" aria-label="Quitar" title="Quitar"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button><p class="rowerr" role="alert" hidden></p>`,
   mo: d => `<span class="i"></span>${timeField('c-a', d.a, 'Segundo')}
     <select class="req c-b" aria-label="Tipo">${opt('Tipo', EX.momentos)}</select>
     <input type="text" class="req c-c" placeholder="Escribe aquí" aria-label="Qué haces"><button type="button" class="del" aria-label="Quitar" title="Quitar"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`,
@@ -722,25 +736,39 @@ const TPL = {
     <input type="text" class="req c-l" placeholder="Nivel matriz" aria-label="Nivel">
     <select class="req c-r" aria-label="Fila">${opt('Fila', EX.rows, ' cm')}</select><button type="button" class="del" aria-label="Quitar" title="Quitar"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`
 };
-const FIELDS = {an:['a','r','f'], mo:['a','b','c'], te:['n','f','l','r']};
+const FIELDS = {an:['a','b','r','f'], mo:['a','b','c'], te:['n','f','l','r']};
 const list = k => $('#'+k+'Rows');
 function addRow(k, d={}){
   const el=document.createElement('div'); el.className='row'; el.innerHTML=TPL[k](d);
   FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); const inp=x.tagName==='DIV'?x.querySelector('input'):x; if(d[f]!=null) inp.value=d[f]; });
-  el.querySelector('.del').onclick=()=>{ if(list(k).children.length>1){ el.remove(); refresh(); save(); } };
-  el.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{ if(!audio.src) return; b.previousElementSibling.value=fmt(audio.currentTime); refresh(); save(); });
+  el.querySelector('.del').onclick=()=>{ if(list(k).children.length>1){ if(k==='an'){ const pv=el.previousElementSibling, nx=el.nextElementSibling; if(pv&&nx) nx.querySelector('.c-a input').value=pv.querySelector('.c-b input').value; } el.remove(); refresh(); save(); } };
+  el.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{ if(!audio.src) return; b.previousElementSibling.value=fmt(audio.currentTime); b.previousElementSibling.dispatchEvent(new Event('input',{bubbles:true})); });
   list(k).appendChild(el); return el;
 }
 function rowsData(k){
   return [...list(k).children].map(el=>{ const o={}; FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); o[f]=(x.tagName==='DIV'?x.querySelector('input'):x).value.trim(); }); return o; });
 }
-$('#anAdd').onclick=()=>{ addRow('an').querySelector('input').focus(); refresh(); save(); };
+$('#anAdd').onclick=()=>{ const last=list('an').lastElementChild, a=last?last.querySelector('.c-b input').value:''; const el=addRow('an',{a}); el.querySelector(a?'.c-b input':'.c-a input').focus(); refresh(); save(); };
+/* Inicio y fin enlazados: el fin de una parte es el inicio de la siguiente */
+list('an').addEventListener('input',e=>{ const row=e.target.closest('.row'); if(!row) return;
+  if(e.target.closest('.c-b')){ const nx=row.nextElementSibling; if(nx) nx.querySelector('.c-a input').value=e.target.value; }
+  else if(e.target.closest('.c-a')){ const pv=row.previousElementSibling; if(pv) pv.querySelector('.c-b input').value=e.target.value; } });
 /* Cada parte acaba donde empieza la siguiente; la última, al final de la música */
-function withEnd(an){
-  const D=(meta&&isFinite(meta.dur))?meta.dur:null;
-  return an.map((r,i)=>{ const nx=an.slice(i+1).map(x=>parseT(x.a)).find(v=>v!=null); const b=nx!=null?nx:(D!=null?D:null); return {...r, b:b!=null?fmt(b):''}; });
+function withEnd(an){ return an; }
+/* Errores de tiempo por parte: fin antes del inicio, o solape con una parte anterior */
+function anErrors(){
+  const rows=[...list('an').children], iv=[];
+  return rows.map((el,i)=>{
+    const ia=el.querySelector('.c-a input'), ib=el.querySelector('.c-b input'), a=parseT(ia.value), b=parseT(ib.value), msgs=[], fields=new Set();
+    if(a!=null&&b!=null&&b<=a){ msgs.push(b<a?`El fin (${fmt(b)}) es anterior al inicio (${fmt(a)}).`:'El fin tiene que ser posterior al inicio.'); fields.add(ib); }
+    if(a!=null&&b!=null&&b!==a){ const lo=Math.min(a,b), hi=Math.max(a,b), hits=[];
+      iv.forEach(([j,l,h])=>{ if(lo<h&&l<hi){ hits.push(`la parte ${j+1} (${fmt(l)}–${fmt(h)})`); if(a>l&&a<h) fields.add(ia); if(b>l&&b<h) fields.add(ib); if(!(a>l&&a<h)&&!(b>l&&b<h)){ if(b<a) fields.add(ib); else { fields.add(ia); fields.add(ib); } } } });
+      if(hits.length) msgs.push('Se solapa con '+(hits.length>1?hits.slice(0,-1).join(', ')+' y '+hits[hits.length-1]:hits[0])+'.');
+      if(b>a) iv.push([i,a,b]); else iv.push([i,lo,hi]); }
+    return {el, msgs, fields:[...fields]};
+  });
 }
-function anOrderBad(){ let prev=-1; return [...list('an').children].filter(el=>{ const v=parseT(el.querySelector('.c-a input').value); if(v==null) return false; const bad=v<=prev; prev=Math.max(prev,v); return bad; }); }
+function anOrderBad(){ return anErrors().filter(e=>e.msgs.length).map(e=>e.el); }
 $('#moAdd').onclick=()=>{ addRow('mo').querySelector('input').focus(); refresh(); save(); };
 $('#teAdd').onclick=()=>{ addRow('te').querySelector('input').focus(); refresh(); save(); };
 
@@ -755,13 +783,19 @@ function fileChecks(){
   $('#checks [data-k=dur]').lastChild.textContent = 'Entre 1:45 y 2:00' + (isFinite(meta.dur)?' (dura '+fmt(meta.dur)+')':'');
 }
 function analysisChecks(){
+  document.querySelectorAll('#anRows .tbad').forEach(x=>x.classList.remove('tbad'));
+  [...list('an').children].forEach(el=>{ const a=parseT(el.querySelector('.c-a input').value), b=parseT(el.querySelector('.c-b input').value), u=el.querySelector('.dur'), ok=a!=null&&b!=null&&b>a; u.classList.toggle('none',!ok); u.querySelector('b').textContent=ok?fmt(b-a):'–'; });
+  anErrors().forEach(e=>{ const p=e.el.querySelector('.rowerr'); p.hidden=!e.msgs.length; p.innerHTML=e.msgs.length?'<span class="ic">!</span>'+e.msgs.join(' '):''; e.fields.forEach(x=>x.classList.add('tbad')); });
   const an=rowsData('an'), used=new Set(an.map(r=>r.f).filter(Boolean));
-  const first=parseT(an[0]&&an[0].a), order=anOrderBad().length===0 && an.every(r=>parseT(r.a)!=null);
+  const first=parseT(an[0]&&an[0].a), order=anOrderBad().length===0 && an.every(r=>parseT(r.a)!=null&&parseT(r.b)!=null);
   const items=[[EX.rows.every(v=>used.has(String(v)))?'ok':'', 'Las 3 filas: '+EX.rows.map(v=>v+(used.has(String(v))?' ✓':'')).join(' · ')],
     [first===0?'ok':'', 'La parte 1 empieza en 0:00'],
-    [order?'ok':(anOrderBad().length?'bad':''), 'Partes en orden de tiempo']];
+    [order?'ok':(anOrderBad().length?'bad':''), 'Partes en orden y sin solaparse'],
+    endCheck(an)];
   setChecks($('#anChecks'), items);
 }
+function endCheck(an){ const D=meta&&isFinite(meta.dur)?Math.floor(meta.dur):null, e=parseT(an.length?an[an.length-1].b:''); const txt='La última parte acaba al final'+(D!=null?' ('+fmt(D)+')':'');
+  if(D==null||e==null) return ['',txt]; return [Math.abs(e-D)<=1?'ok':'bad',txt]; }
 function techChecks(){
   const te=rowsData('te').filter(r=>r.n), fams=new Set(te.map(r=>r.f).filter(Boolean)), rows=new Set(te.map(r=>r.r).filter(Boolean));
   setChecks($('#teChecks'), [
@@ -772,7 +806,7 @@ function techChecks(){
 }
 
 /* ----- Línea de tiempo ----- */
-function totalDur(){ const an=rowsData('an'); return (meta&&isFinite(meta.dur)&&meta.dur) || Math.max(0,...an.map(r=>parseT(r.a)||0)) || 120; }
+function totalDur(){ const an=rowsData('an'); return (meta&&isFinite(meta.dur)&&meta.dur) || Math.max(0,...an.map(r=>Math.max(parseT(r.a)||0,parseT(r.b)||0))) || 120; }
 function drawTL(){
   const tl=$('#tl'), D=totalDur(); let h='';
   withEnd(rowsData('an')).forEach((r,i)=>{ const a=parseT(r.a), b=parseT(r.b); if(a==null||b==null||b<=a) return;
@@ -924,7 +958,7 @@ function buildPDF(d, jsPDF){
   y=top+h2+6;
 
   // 03 análisis
-  table('Análisis de la música','03',[['Desde',30],['Hasta',30],['Ritmo',40],['Fila',30]], d.an.map(r=>[r.a,r.b,r.r,r.f?r.f+' cm':'']));
+  table('Análisis de la música','03',[['Desde',24],['Hasta',24],['Dura',22],['Ritmo',34],['Fila',26]], d.an.map(r=>{ const a=parseT(r.a), b=parseT(r.b); return [r.a,r.b,(a!=null&&b!=null&&b>a)?fmt(b-a):'',r.r,r.f?r.f+' cm':'']; }));
   // 04 momentos
   table('Momentos especiales','04',[['Segundo',22],['Tipo',38],['Qué haces',94]], d.mo.map(r=>[r.a,r.b,r.c]));
   // 05 técnica
@@ -949,7 +983,8 @@ function missing(){
   const m=[...form.querySelectorAll('input[name],select[name],.req')].filter(badField);
   const fileBad=!meta || !(meta.dur>=EX.minDur && meta.dur<=EX.maxDur) || !(/\.mp3$/i.test(meta.name)||meta.type==='audio/mpeg');
   if(fileBad) m.push($('#drop'));
-  anOrderBad().forEach(el=>{ const x=el.querySelector('.c-a input'); if(!m.includes(x)) m.push(x); });
+  anErrors().forEach(e=>e.fields.forEach(x=>{ if(!m.includes(x)) m.push(x); }));
+  if(endCheck(rowsData('an'))[0]==='bad'){ const x=list('an').lastElementChild.querySelector('.c-b input'); if(!m.includes(x)) m.push(x); }
   return m.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
 }
 let tried=false;
