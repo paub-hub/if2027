@@ -529,6 +529,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .trick .i{font:700 18px Roboto,sans-serif; color:var(--muted); text-align:center}
   .del{width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:var(--muted); font-size:24px; cursor:pointer}
   .del:hover{background:rgba(33,33,33,.06); color:var(--ink)}
+  /* Quitar truco: papelera roja */
+  .del.trash{color:#C62828; display:grid; place-content:center; padding:0}
+  .del.trash svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .del.trash:hover{background:#FFF1F0; color:#C62828}
+  .demo .demo-trash{width:46px; height:46px; border-radius:12px; background:#FFF1F0}
+  .tricks .trick:only-child .del.trash{visibility:hidden}
   .cols{display:grid; grid-template-columns:36px minmax(0,3fr) minmax(130px,1.3fr) minmax(150px,1.3fr) 40px; gap:10px; font-size:13px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px}
   .cols span:first-child,.cols span:last-child{visibility:hidden}
   .add{margin-top:12px; align-self:flex-start; border:2px dashed var(--dash); background:transparent; border-radius:12px; padding:10px 18px; font:700 15px "Open Sans",sans-serif; color:var(--ink); cursor:pointer; text-transform:uppercase}
@@ -575,9 +581,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .topbar .right{display:none}
     .cols{display:none}
     .tricks{gap:0}
-    .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 36px; grid-template-areas:"i n n d" ". f l ."; row-gap:8px;
+    .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i n n" ". f l"; row-gap:8px;
       padding:12px 0; border-bottom:1px solid var(--line)}
     .trick .i{grid-area:i} .trick .t-name{grid-area:n} .trick .t-fam{grid-area:f} .trick .t-lvl{grid-area:l} .trick .del{grid-area:d}
+    .trick .del.trash{position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
+    .trick .t-name{width:calc(100% - 54px)}
     .crit li{grid-template-columns:40px 1fr; row-gap:4px}
     .steps li{grid-template-columns:30px 1fr; gap:10px} .steps .sn{width:28px; height:28px; font-size:15px; border-radius:8px} .dlg-in{padding:18px 14px}
     .chips{gap:8px; flex-wrap:nowrap} .chip{gap:6px; padding:5px 12px 5px 5px; font-size:14px; white-space:nowrap} .chip .o{width:22px; height:22px; font-size:12px}
@@ -674,8 +682,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
             <div class="demo"><span class="combo-key"><span class="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></span><span class="arrow">→</span><span class="mini on">1</span><span class="bridge"></span><span class="mini on">2</span></div></div></li>
           <li><span class="sn">4</span><div><b>Añade más trucos</b><p>Pulsa «+ Truco» al final de la ronda para añadir una línea nueva.</p>
             <div class="demo"><span class="add" style="margin:0">+ Truco</span></div></div></li>
-          <li><span class="sn">5</span><div><b>Borra un truco</b><p>Pulsa la × a la derecha de la línea para quitarla. Los números se reordenan solos y, si estaba en un combo, el enlace se quita. Cada ronda tiene que tener al menos un truco.</p>
-            <div class="demo"><span class="del demo-del" aria-hidden="true">×</span></div></div></li>
+          <li><span class="sn">5</span><div><b>Borra un truco</b><p>Pulsa la papelera roja a la derecha de la línea para quitarla. Los números se reordenan solos y, si estaba en un combo, el enlace se quita. Cada ronda tiene que tener al menos un truco.</p>
+            <div class="demo"><span class="del trash demo-trash" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></span></div></div></li>
         </ol>
         <div class="dlg-foot"><button type="button" class="btn btn-primary" id="infoOk">Entendido</button></div>
       </div>
@@ -724,7 +732,7 @@ function trickRow(r, data={}){
     <input class="t-name" type="text" aria-label="Truco">
     <select class="t-fam" aria-label="Familia">${famOptions}</select>
     <input class="t-lvl" type="text" aria-label="Nivel" placeholder="Nivel matriz">
-    <button type="button" class="del" aria-label="Quitar truco">×</button>`;
+    <button type="button" class="del trash" aria-label="Quitar truco" title="Quitar truco"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`;
   const lk=document.createElement('button'); lk.type='button'; lk.className='link'; lk.innerHTML=LINK_SVG; d.querySelector('.i').after(lk);
   d.querySelector('.t-name').value = data.name||''; d.querySelector('.t-fam').value = data.fam||''; d.querySelector('.t-lvl').value = data.lvl||'';
   d.classList.toggle('linked', !!data.link);
