@@ -494,7 +494,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .dur small{display:none; font:700 12px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); margin-right:6px}
   .tf[data-l]::before{content:attr(data-l); display:none; position:absolute; left:13px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); pointer-events:none}
   .t-mo .cols,.t-mo .row{grid-template-columns:32px 130px 210px minmax(0,1fr) 40px}
-  .t-te .cols,.t-te .row{grid-template-columns:32px minmax(0,1fr) 170px 120px 130px 40px}
+  .t-te .cols,.t-te .row{grid-template-columns:32px minmax(0,1fr) 170px 150px 130px 40px}
   .row>*{min-width:0}
   .row .i{font:700 18px Roboto,sans-serif; color:var(--muted); text-align:center}
   .tf{position:relative}
@@ -502,6 +502,17 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   .mark{position:absolute; right:7px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:10px; border:0; background:var(--ink); color:var(--amber); cursor:pointer; display:grid; place-content:center}
   .mark svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
   .mark[disabled]{opacity:.25; cursor:not-allowed}
+  /* Combo en Técnica: igual que los trucos de Battle */
+  .t-te .row{position:relative}
+  .t-te .row .i{position:relative; width:32px; height:32px; border-radius:8px; display:grid; place-content:center; justify-self:center; transition:background .15s,color .15s}
+  .t-te .row.in-combo .i{background:var(--ink); color:var(--amber)}
+  .t-te .row.linked:not(:last-child) .i::after{content:""; position:absolute; left:50%; top:100%; width:4px; margin-left:-2px; height:var(--j,26px); background:var(--ink)}
+  .t-te .link{position:absolute; z-index:2; left:50%; top:calc(100% + var(--j,26px)/2); width:24px; height:24px; margin:-12px 0 0 -12px; padding:0; border-radius:50%; border:1.5px dashed var(--dash); background:#fff; color:var(--muted); cursor:pointer; display:grid; place-content:center}
+  .t-te .link svg{width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round}
+  .t-te .link:hover{color:var(--ink); border-color:var(--ink); border-style:solid}
+  .t-te .row.linked .link{background:var(--amber); border:2px solid var(--ink); color:var(--ink)}
+  .t-te .row:last-child .link{display:none}
+  @media (min-width:981px){ #teRows{gap:22px} }
   .tbad{border-color:#C62828 !important; background-color:#FFF1F0 !important}
   .rowerr{grid-column:1/-1; margin:0; display:flex; align-items:flex-start; gap:8px; color:#C62828; font-size:14px; font-weight:600; line-height:1.4}
   .rowerr[hidden]{display:none}
@@ -568,8 +579,9 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .t-an .tf[data-l] input{padding-left:12px}
     .t-an .tf[data-l] .mark{top:calc(50% + 10px)}
     .t-mo .row{grid-template-columns:32px 1fr; grid-template-areas:"i a" ". b" ". c"}
-    .t-te .row{grid-template-columns:32px 1fr 1fr; grid-template-areas:"i n n" ". f f" ". l r"}
-    .t-te .c-n{width:calc(100% - 54px)}
+    .t-te .row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f f" ". l r"; row-gap:10px}
+    .t-te .row::before{content:"Truco"; grid-area:h; align-self:center; min-height:46px; display:flex; align-items:center; font:700 13px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted)}
+    .t-te .row .i{align-self:center}
     .row{position:relative}
     .row .del{grid-area:auto; position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
     .t-mo .c-a{width:140px}
@@ -661,11 +673,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         <div class="rows" id="moRows"></div>
         <button type="button" class="add" id="moAdd">+ Momento</button>
       </div>
+    </div></section>
 
-      <!-- 05 (misma tarjeta que el 03: el reproductor sigue visible) -->
-      <hr class="sub-sep">
+    <!-- 05 -->
+    <section class="block"><div class="block-inner">
       <div class="block-head"><span class="num">05</span><div><h2>Técnica</h2><span class="bar"></span></div></div>
-      <p class="hint">Los trucos del Classic, en el orden en que se hacen: familia, nivel de la matriz y fila.</p>
+      <p class="hint">Los trucos del Classic, en el orden en que se hacen: familia, nivel de la matriz y fila. Para marcar un combo, pulsa el eslabón entre dos trucos.</p>
       <div class="t-te">
         <div class="cols"><span></span><span>Truco</span><span>Familia</span><span>Nivel</span><span>Fila</span><span></span></div>
         <div class="rows" id="teRows"></div>
@@ -741,12 +754,21 @@ const list = k => $('#'+k+'Rows');
 function addRow(k, d={}){
   const el=document.createElement('div'); el.className='row'; el.innerHTML=TPL[k](d);
   FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); const inp=x.tagName==='DIV'?x.querySelector('input'):x; if(d[f]!=null) inp.value=d[f]; });
-  el.querySelector('.del').onclick=()=>{ if(list(k).children.length>1){ if(k==='an'){ const pv=el.previousElementSibling, nx=el.nextElementSibling; if(pv&&nx) nx.querySelector('.c-a input').value=pv.querySelector('.c-b input').value; } el.remove(); refresh(); save(); } };
+  el.querySelector('.del').onclick=()=>{ if(list(k).children.length>1){ if(k==='te') el.previousElementSibling?.classList.remove('linked'); if(k==='an'){ const pv=el.previousElementSibling, nx=el.nextElementSibling; if(pv&&nx) nx.querySelector('.c-a input').value=pv.querySelector('.c-b input').value; } el.remove(); refresh(); save(); } };
   el.querySelectorAll('.mark').forEach(b=>b.onclick=()=>{ if(!audio.src) return; b.previousElementSibling.value=fmt(audio.currentTime); b.previousElementSibling.dispatchEvent(new Event('input',{bubbles:true})); });
+  if(k==='te'){ const lk=document.createElement('button'); lk.type='button'; lk.className='link'; lk.innerHTML=LINK_SVG; el.querySelector('.i').after(lk); el.classList.toggle('linked',!!d.link); lk.onclick=()=>{ el.classList.toggle('linked'); refresh(); save(); }; }
   list(k).appendChild(el); return el;
 }
+const LINK_SVG='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+/* Combo: eslabón y línea entre el número de un truco y el del siguiente (como en Battle) */
+function joints(){ const rows=[...list('te').children];
+  rows.forEach((c,i)=>{ const n=rows[i+1]; if(!n) return; const a=c.querySelector('.i').getBoundingClientRect(), b=n.querySelector('.i').getBoundingClientRect();
+    const j=Math.max(8,b.top-a.bottom), cr=c.getBoundingClientRect(), lk=c.querySelector('.link'), bw=parseFloat(getComputedStyle(c).borderBottomWidth)||0;
+    c.querySelector('.i').style.setProperty('--j',j+'px'); lk.style.setProperty('--j',j+'px');
+    lk.style.left=(a.left+a.width/2-cr.left)+'px'; lk.style.top=(bw>0? cr.height-bw/2 : a.bottom-cr.top+j/2)+'px'; lk.style.marginTop='-12px'; }); }
+addEventListener('resize',()=>requestAnimationFrame(joints));
 function rowsData(k){
-  return [...list(k).children].map(el=>{ const o={}; FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); o[f]=(x.tagName==='DIV'?x.querySelector('input'):x).value.trim(); }); return o; });
+  return [...list(k).children].map(el=>{ const o={}; if(k==='te') o.link=el.classList.contains('linked')&&!!el.nextElementSibling; FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); o[f]=(x.tagName==='DIV'?x.querySelector('input'):x).value.trim(); }); return o; });
 }
 $('#anAdd').onclick=()=>{ const last=list('an').lastElementChild, a=last?last.querySelector('.c-b input').value:''; const el=addRow('an',{a}); el.querySelector(a?'.c-b input':'.c-a input').focus(); refresh(); save(); };
 /* Inicio y fin enlazados: el fin de una parte es el inicio de la siguiente */
@@ -818,7 +840,11 @@ function drawTL(){
 $('#tl').onclick=e=>{ if(!audio.src) return; const r=e.currentTarget.getBoundingClientRect(); audio.currentTime=(e.clientX-r.left)/r.width*totalDur(); };
 audio.addEventListener('timeupdate',()=>{ const p=$('#ph'); if(p) p.style.left=Math.min(audio.currentTime/totalDur(),1)*100+'%'; });
 
-function renumber(){ ['an','mo','te'].forEach(k=>[...list(k).children].forEach((el,i)=>el.querySelector('.i').textContent=i+1)); }
+function renumber(){ ['an','mo','te'].forEach(k=>[...list(k).children].forEach((el,i)=>el.querySelector('.i').textContent=i+1));
+  const tr=[...list('te').children]; tr.forEach((c,i)=>{ const last=i===tr.length-1, linked=c.classList.contains('linked')&&!last;
+    c.classList.toggle('in-combo', linked || (i>0 && tr[i-1].classList.contains('linked')&&true));
+    const b=c.querySelector('.link'), lab=(linked?'Quitar combo ':'Enlazar en combo ')+'el '+(i+1)+' con el '+(i+2); b.title=lab; b.setAttribute('aria-label',lab); b.setAttribute('aria-pressed',linked); });
+  requestAnimationFrame(joints); }
 function marks(){ document.querySelectorAll('.mark').forEach(b=>b.disabled=!audio.src); }
 function refresh(){ renumber(); syncSel(); fileChecks(); analysisChecks(); techChecks(); drawTL(); marks(); }
 
@@ -906,7 +932,7 @@ function buildPDF(d, jsPDF){
     const l=lines(value,10,w); doc.setTextColor(...INK); doc.text(l, x, y+4.5); return 4.5+l.length*lh(10);
   }
   // Tabla en tarjeta(s): cols=[[cabecera, ancho]], rows=[[...]] ; se parte en páginas si no cabe
-  function table(title,num,cols,rows,extraH=0,extra=null){
+  function table(title,num,cols,rows,extraH=0,extra=null,combo=null){
     const xs=[]; let x=M+IN+8; cols.forEach(c=>{ xs.push(x); x+=c[1]+3; });
     const R=(rows.length?rows:[cols.map(()=>'—')]).map(r=>({r, h:Math.max(...r.map((v,i)=>lines(v,10,cols[i][1]).length))*lh(10)+3}));
     let i=0, first=true;
@@ -919,7 +945,9 @@ function buildPDF(d, jsPDF){
       doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...MUTED);
       cols.forEach((c,k)=>doc.text(c[0].toUpperCase(), xs[k], y)); y+=2;
       doc.setDrawColor(...INK); doc.setLineWidth(0.2); doc.line(M+IN, y, W-M-IN, y); y+=4.5;
-      R.slice(i,i+n).forEach((o,k)=>{ doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text(String(i+k+1), M+IN+1.3, y, {align:'center'});
+      R.slice(i,i+n).forEach((o,k)=>{ const g=i+k, inC=combo&&((combo[g]&&g<R.length-1)||(g>0&&combo[g-1]));
+        if(inC){ doc.setFillColor(...INK); doc.roundedRect(M+IN-1.2, y-3.6, 5,5,0.8,0.8,'F'); if(combo[g]&&g<R.length-1&&k<n-1){ doc.setDrawColor(...INK); doc.setLineWidth(0.8); doc.line(M+IN+1.3, y+1.4, M+IN+1.3, y+o.h-3.6); } }
+        doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...(inC?AMBER:MUTED)); doc.text(String(i+k+1), M+IN+1.3, y, {align:'center'});
         doc.setFont('helvetica','normal'); doc.setTextColor(...INK); o.r.forEach((v,c)=>doc.text(lines(v,10,cols[c][1]), xs[c], y)); y+=o.h; });
       y=top+h+6; i+=n; first=false;
     }
@@ -963,9 +991,9 @@ function buildPDF(d, jsPDF){
   table('Momentos especiales','04',[['Segundo',22],['Tipo',38],['Qué haces',94]], d.mo.map(r=>[r.a,r.b,r.c]));
   // 05 técnica
   const te=d.te.filter(r=>r.n), fams=new Set(te.map(r=>r.f).filter(Boolean));
-  table('Técnica','05',[['Truco',72],['Familia',28],['Nivel',26],['Fila',22]], te.map(r=>[r.n,r.f,r.l,r.r?r.r+' cm':'']), 7, ()=>{
+  table('Técnica','05',[['Truco',72],['Familia',28],['Nivel',26],['Fila',22]], te.map(r=>[r.n,r.f,r.l,r.r?r.r+' cm':'']), 7, ()=>{ if(te.some((t,k)=>t.link&&k<te.length-1)){ const lx=W-M-IN-38; doc.setFillColor(...INK); doc.roundedRect(lx, y-3.4, 4.4,4.4,0.8,0.8,'F'); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...INK); doc.text('= trucos en combo', lx+6, y); }
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...INK);
-    doc.text(`${te.length} trucos · ${fams.size} de ${EX.families.length} familias`, M+IN, y); y+=7; });
+    doc.text(`${te.length} trucos · ${fams.size} de ${EX.families.length} familias`, M+IN, y); y+=7; }, te.map(t=>!!t.link));
   return doc;
 }
 /*END_PDF*/

@@ -581,11 +581,12 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     .topbar .right{display:none}
     .cols{display:none}
     .tricks{gap:0}
-    .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i n n" ". f l"; row-gap:8px;
+    .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f l"; row-gap:10px;
       padding:12px 0; border-bottom:1px solid var(--line)}
     .trick .i{grid-area:i} .trick .t-name{grid-area:n} .trick .t-fam{grid-area:f} .trick .t-lvl{grid-area:l} .trick .del{grid-area:d}
     .trick .del.trash{position:absolute; top:12px; right:0; width:46px; height:46px; background:#FFF1F0; border-radius:12px}
-    .trick .t-name{width:calc(100% - 54px)}
+    .trick::before{content:"Truco"; grid-area:h; align-self:center; min-height:46px; display:flex; align-items:center; font:700 13px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted)}
+    .trick .i{align-self:center}
     .crit li{grid-template-columns:40px 1fr; row-gap:4px}
     .steps li{grid-template-columns:30px 1fr; gap:10px} .steps .sn{width:28px; height:28px; font-size:15px; border-radius:8px} .dlg-in{padding:18px 14px}
     .chips{gap:8px; flex-wrap:nowrap} .chip{gap:6px; padding:5px 12px 5px 5px; font-size:14px; white-space:nowrap} .chip .o{width:22px; height:22px; font-size:12px}
