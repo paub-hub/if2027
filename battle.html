@@ -177,6 +177,7 @@ function buildRounds(state){
     const tr = s.tricks?.length ? s.tricks : Array.from({length:EX.tricksPerRound},()=>({}));
     roundsEl.appendChild(w);
     tr.forEach(t=>list.appendChild(trickRow(t))); renumber(list); setTimeout(syncSel);
+    sortable(list, ()=>{ renumber(list); save(); });
     w.querySelector('.add').onclick = () => { list.appendChild(trickRow()); renumber(list); list.lastChild.querySelector('input').focus(); save(); };
   }
 }

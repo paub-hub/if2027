@@ -153,6 +153,23 @@ input[type=date]::-webkit-inner-spin-button,input[type=date]::-webkit-clear-butt
 .combo-key .link{position:static; margin:0; pointer-events:none}
 @media (min-width:981px){ #teRows{gap:22px} }
 
+/* ===== Sortable: asa para mover trucos (el número) ===== */
+.tricks .i[role],#teRows .i[role]{cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; outline-offset:2px}
+.tricks .trick:only-child .i[role],#teRows .row:only-child .i[role]{cursor:default; touch-action:auto}
+.tricks .trick:only-child .i[role]::before,#teRows .row:only-child .i[role]::before{display:none}
+.tricks .i[role]::before,#teRows .i[role]::before{content:""; position:absolute; left:-14px; top:50%; width:8px; height:14px; margin-top:-7px;
+  background:radial-gradient(circle,var(--muted) 1.2px,transparent 1.6px) 0 0/4px 4.67px; opacity:.45; transition:opacity .15s}
+.tricks .i[role]:hover::before,#teRows .i[role]:hover::before,.tricks .i[role]:focus-visible::before,#teRows .i[role]:focus-visible::before,.dragging .i[role]::before{opacity:1}
+.tricks .trick:not(.in-combo) .i[role]:hover,#teRows .row:not(.in-combo) .i[role]:hover{background:rgba(33,33,33,.06); color:var(--ink)}
+.tricks .i[role]:focus-visible,#teRows .i[role]:focus-visible{outline:2px solid var(--ink)}
+.sorting > *{position:relative; z-index:1; will-change:transform}
+.tricks > *,#teRows > *{transition:box-shadow .2s, scale .2s, background-color .2s}
+.sorting > .dragging{z-index:5; background:var(--white); border-radius:12px; scale:1.02; box-shadow:0 0 0 8px var(--white),0 16px 34px 8px rgba(33,33,33,.24)}
+.dropped{border-radius:12px; box-shadow:0 0 0 8px var(--white),0 0 0 10px var(--amber)}
+.sorting .link,.sorting .i::after{visibility:hidden !important}
+.is-sorting,.is-sorting *{cursor:grabbing !important; user-select:none}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
 /* ===== RowActions: papelera y + Añadir ===== */
 .del{width:40px; height:40px; border:0; border-radius:10px; background:transparent; color:var(--error); cursor:pointer; display:grid; place-content:center; padding:0}
 .del svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
@@ -265,11 +282,11 @@ footer{margin-top:48px; font-size:14px; display:flex; justify-content:space-betw
   .t-mo .c-a{width:140px}
   /* Trucos: cabecera «Truco», papelera flotante */
   .tricks{gap:0}
-  .trick{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f l"; row-gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
+  .trick{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f l"; row-gap:10px; padding:12px 0; border-bottom:1px solid var(--line)}
   .trick .i{grid-area:i} .trick .t-name{grid-area:n} .trick .t-fam{grid-area:f} .trick .t-lvl{grid-area:l} .trick .del{grid-area:d}
-  .t-te .row{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f f" ". l r"; row-gap:10px}
+  .t-te .row{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr); grid-template-areas:"i h h" ". n n" ". f f" ". l r"; row-gap:10px}
   .trick::before,.t-te .row::before{content:"Truco"; grid-area:h; align-self:center; min-height:46px; display:flex; align-items:center; font:700 13px 'Open Sans',sans-serif; letter-spacing:.4px; text-transform:uppercase; color:var(--muted)}
-  .trick .i,.t-te .row .i{align-self:center}
+  .trick .i,.t-te .row .i{align-self:center; justify-self:end}  /* columna de 44px: el asa ⠿ cabe a la izquierda sin tocar el borde */
   .row{position:relative}
   .row .del{grid-area:auto; position:absolute; top:12px; right:0; width:46px; height:46px; background:var(--error-bg); border-radius:12px}
   .trick .del{position:absolute; top:12px; right:0; width:46px; height:46px; background:var(--error-bg); border-radius:12px}

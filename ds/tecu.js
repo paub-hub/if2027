@@ -64,7 +64,8 @@ function markCombos(rows){
   rows.forEach((c,i)=>{ const last=i===rows.length-1, linked=c.classList.contains('linked')&&!last;
     c.querySelector('.i').textContent=i+1;
     c.classList.toggle('in-combo', linked || (i>0 && rows[i-1].classList.contains('linked')));
-    const b=c.querySelector('.link'), lab=(linked?'Quitar combo ':'Enlazar en combo ')+'el '+(i+1)+' con el '+(i+2); b.title=lab; b.setAttribute('aria-label',lab); b.setAttribute('aria-pressed',linked); });
+    const b=c.querySelector('.link'), lab=(linked?'Quitar combo ':'Enlazar en combo ')+'el '+(i+1)+' con el '+(i+2); b.title=lab; b.setAttribute('aria-label',lab); b.setAttribute('aria-pressed',linked);
+    const h=c.querySelector('.i'); if(h.hasAttribute('role')) h.setAttribute('aria-label','Truco '+(i+1)+' de '+rows.length+'. Arrastra o usa las flechas arriba y abajo para moverlo'); });
 }
 // Coloca el eslabón y la línea entre el número de un truco y el del siguiente.
 // Si la fila tiene divisor (tablet/móvil), el eslabón se centra sobre él; si no, a mitad de camino.
@@ -73,6 +74,71 @@ function placeJoints(rows){
     const j=Math.max(8,b.top-a.bottom), cr=c.getBoundingClientRect(), lk=c.querySelector('.link'), bw=parseFloat(getComputedStyle(c).borderBottomWidth)||0;
     c.querySelector('.i').style.setProperty('--j',j+'px'); lk.style.setProperty('--j',j+'px');
     lk.style.left=(a.left+a.width/2-cr.left)+'px'; lk.style.top=(bw>0? cr.height-bw/2 : a.bottom-cr.top+j/2)+'px'; lk.style.marginTop='-12px'; });
+}
+
+/* ----- Sortable: cambiar el orden arrastrando el número (o con ↑/↓ en el teclado) -----
+   Combos al mover: el truco sale de su combo (si era el último, el combo acaba en el anterior;
+   si estaba en medio, los de los lados siguen unidos). Si cae entre dos trucos enlazados, entra en ese combo. */
+function sortable(list, done){
+  const live=document.createElement('span'); live.className='sr-only'; live.setAttribute('aria-live','polite'); list.after(live);
+  const arm=()=>[...list.children].forEach(r=>{ const h=r.querySelector('.i'); if(h && !h.hasAttribute('role')){ h.setAttribute('role','button'); h.tabIndex=0; h.title='Arrastra para mover'; } });
+  new MutationObserver(arm).observe(list,{childList:true}); arm();
+  const EASE='cubic-bezier(.2,.8,.2,1)', T=220;
+  const rel=el=>el.offsetParent===list ? el.offsetTop : el.offsetTop-list.offsetTop;
+  const buzz=ms=>{ try{ navigator.vibrate?.(ms); }catch(_){} };
+  const settle=(row,prev0,linked0)=>{
+    if(row.previousElementSibling!==prev0){
+      row.classList.remove('linked');
+      if(prev0 && prev0.classList.contains('linked') && !linked0) prev0.classList.remove('linked');
+      list.lastElementChild.classList.remove('linked');
+      const p=row.previousElementSibling; if(p && p.classList.contains('linked') && row.nextElementSibling) row.classList.add('linked');
+      row.classList.add('dropped'); setTimeout(()=>row.classList.remove('dropped'),700);
+    }
+    done();
+    const n=[...list.children].indexOf(row)+1; live.textContent='Truco en la posición '+n+' de '+list.children.length+'.';
+  };
+  /* Arrastre: el DOM no cambia hasta soltar; los demás trucos se deslizan para dejar hueco */
+  let g=null;
+  const paint=()=>{ const {row,others,i0,H,gap,to}=g, step=H+gap;
+    others.forEach((r,m)=>{ const k=m<i0?m:m+1, dy = (k>i0 && m<to) ? -step : (k<i0 && m>=to) ? step : 0;
+      r.style.transform=dy?`translateY(${dy}px)`:''; r.querySelector('.i').textContent = m<to ? m+1 : m+2; });
+    row.querySelector('.i').textContent=to+1; };
+  const move=()=>{ const {row,others,off0,pr0,H}=g, pr=g.y-list.getBoundingClientRect().top, top=off0+(pr-pr0);
+    row.style.transform=`translateY(${top-off0}px)`;
+    const c=top+H/2, to=others.filter(r=>g.mid.get(r)<c).length;
+    if(to!==g.to){ g.to=to; paint(); buzz(4); } };
+  const scroll=()=>{ if(!g?.on) return; const e=80, v=g.y<e ? -Math.min(14,(e-g.y)/5) : g.y>innerHeight-e ? Math.min(14,(g.y-innerHeight+e)/5) : 0; if(v){ scrollBy(0,v); move(); } requestAnimationFrame(scroll); };
+  const lift=()=>{ const {row,others}=g; g.on=true;
+    g.H=row.offsetHeight; const all=[...list.children]; g.gap=all.length>1 ? rel(all[1])-rel(all[0])-all[0].offsetHeight : 0;
+    g.mid=new Map(others.map(r=>[r,rel(r)+r.offsetHeight/2]));
+    others.forEach(r=>r.style.transition=`transform ${T}ms ${EASE}`);
+    list.classList.add('sorting'); row.classList.add('dragging'); document.documentElement.classList.add('is-sorting'); buzz(10); scroll(); };
+  const finish=cancel=>{ const {row,others,i0,off0,H,on,prev0,linked0}=g; let to=cancel?i0:g.to; g=null; if(!on) return;
+    document.documentElement.classList.remove('is-sorting');
+    if(cancel){ others.forEach(r=>r.style.transform=''); }
+    // destino visual del truco arrastrado = su hueco
+    const dest = to===i0 ? off0 : to<i0 ? rel(others[to]) : rel(others[to-1])+others[to-1].offsetHeight-H;
+    row.style.transition=`transform ${T}ms ${EASE}`; row.style.transform=`translateY(${dest-off0}px)`; row.classList.remove('dragging');
+    setTimeout(()=>{ [row,...others].forEach(r=>{ r.style.transition='none'; r.style.transform=''; });
+      if(to!==i0) list.insertBefore(row, to<i0 ? others[to] : others[to-1].nextElementSibling);
+      list.offsetWidth; [row,...others].forEach(r=>r.style.transition='');
+      list.classList.remove('sorting'); settle(row,prev0,linked0); }, T);
+  };
+  list.addEventListener('pointerdown',e=>{ const h=e.target.closest('.i'); if(g || !h || h.parentElement.parentElement!==list || e.button>0 || list.children.length<2) return;
+    const row=h.parentElement; e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){} h.focus({preventScroll:true});
+    const all=[...list.children];
+    g={row,h,others:all.filter(r=>r!==row),i0:all.indexOf(row),to:all.indexOf(row),prev0:row.previousElementSibling,linked0:row.classList.contains('linked'),
+       y:e.clientY,y0:e.clientY,off0:rel(row),pr0:e.clientY-list.getBoundingClientRect().top,on:false}; });
+  list.addEventListener('pointermove',e=>{ if(!g) return; g.y=e.clientY; if(!g.on){ if(Math.abs(g.y-g.y0)<5) return; lift(); } move(); });
+  list.addEventListener('pointerup',()=>g&&finish(false)); list.addEventListener('pointercancel',()=>g&&finish(true));
+  addEventListener('keydown',e=>{ if(g?.on && e.key==='Escape'){ e.preventDefault(); finish(true); } });
+  /* Teclado: ↑/↓ mueven una posición, con la misma animación */
+  list.addEventListener('keydown',e=>{ const h=e.target.closest('.i'); if(g || !h || (e.key!=='ArrowUp' && e.key!=='ArrowDown')) return; e.preventDefault();
+    const row=h.parentElement, up=e.key==='ArrowUp', nb=up?row.previousElementSibling:row.nextElementSibling; if(!nb) return;
+    const prev0=row.previousElementSibling, linked0=row.classList.contains('linked'), a=row.getBoundingClientRect().top, b=nb.getBoundingClientRect().top;
+    list.insertBefore(row, up?nb:nb.nextElementSibling);
+    [[row,a],[nb,b]].forEach(([r,t])=>{ r.style.transition='none'; r.style.transform=`translateY(${t-r.getBoundingClientRect().top}px)`; r.offsetWidth; r.style.transition=`transform ${T}ms ${EASE}`; r.style.transform=''; });
+    setTimeout(()=>[row,nb].forEach(r=>r.style.transition=''),T); h.focus({preventScroll:true}); settle(row,prev0,linked0); });
 }
 
 /* ----- Result: mensaje de envío/descarga ----- */

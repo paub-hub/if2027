@@ -173,6 +173,7 @@ function addRow(k, d={}){
 /* Combo: eslabón y línea entre el número de un truco y el del siguiente (como en Battle) */
 const joints = () => placeJoints([...list('te').children]);
 addEventListener('resize',()=>requestAnimationFrame(joints));
+sortable(list('te'), ()=>{ refresh(); save(); });
 function rowsData(k){
   return [...list(k).children].map(el=>{ const o={}; if(k==='te') o.link=el.classList.contains('linked')&&!!el.nextElementSibling; FIELDS[k].forEach(f=>{ const x=el.querySelector('.c-'+f); o[f]=(x.tagName==='DIV'?x.querySelector('input'):x).value.trim(); }); return o; });
 }
