@@ -108,22 +108,37 @@ function sortable(list, done){
     const c=top+H/2, to=others.filter(r=>g.mid.get(r)<c).length;
     if(to!==g.to){ g.to=to; paint(); buzz(4); } };
   const scroll=()=>{ if(!g?.on) return; const e=80, v=g.y<e ? -Math.min(14,(e-g.y)/5) : g.y>innerHeight-e ? Math.min(14,(g.y-innerHeight+e)/5) : 0; if(v){ scrollBy(0,v); move(); } requestAnimationFrame(scroll); };
-  const lift=()=>{ const {row,others}=g; g.on=true;
-    g.H=row.offsetHeight; const all=[...list.children]; g.gap=all.length>1 ? rel(all[1])-rel(all[0])-all[0].offsetHeight : 0;
+  // Resumen que se ve mientras se arrastra: nombre y, debajo, el resto de datos («Giros · N3 · 80 cm»)
+  const summary=row=>{ const v=[...row.querySelectorAll('input,select')].map(x=>x.tagName==='SELECT' ? (x.value ? x.selectedOptions[0].textContent.trim() : '') : x.value.trim());
+    const s=document.createElement('span'); s.className='drag-sum'; s.innerHTML='<b></b><small></small>';
+    s.firstChild.textContent=v[0]||'Sin nombre'; s.lastChild.textContent=v.slice(1).filter(Boolean).join(' · ')||'Sin datos'; return s; };
+  // FLIP: anima de la posición visible antes de change() a la nueva
+  const flipAll=(rows,change)=>{ const t=new Map(rows.map(r=>[r,r.getBoundingClientRect().top])); change();
+    rows.forEach(r=>{ const d=t.get(r)-r.getBoundingClientRect().top; r.style.transition='none'; r.style.transform=d?`translateY(${d}px)`:''; });
+    list.offsetWidth; rows.forEach(r=>{ r.style.transition=`transform ${T}ms ${EASE}`; r.style.transform=''; }); };
+  const lift=()=>{ const {row,others,h}=g; g.on=true;
+    list.classList.add('sorting'); document.documentElement.classList.add('is-sorting');
+    flipAll(others,()=>{ row.append(summary(row)); row.classList.add('dragging','compact'); });   // la fila se compacta y las de debajo suben
+    g.H=row.offsetHeight; g.off0=rel(row); g.pr0=g.off0+h.offsetTop+h.offsetHeight/2;           // el número queda bajo el puntero
+    const all=[...list.children]; g.gap=all.length>1 ? rel(all[1])-rel(all[0])-all[0].offsetHeight : 0;
     g.mid=new Map(others.map(r=>[r,rel(r)+r.offsetHeight/2]));
-    others.forEach(r=>r.style.transition=`transform ${T}ms ${EASE}`);
-    list.classList.add('sorting'); row.classList.add('dragging'); document.documentElement.classList.add('is-sorting'); buzz(10); scroll(); };
+    buzz(10); move(); scroll(); };
   const finish=cancel=>{ const {row,others,i0,off0,H,on,prev0,linked0}=g; let to=cancel?i0:g.to; g=null; if(!on) return;
     document.documentElement.classList.remove('is-sorting');
-    if(cancel){ others.forEach(r=>r.style.transform=''); }
-    // destino visual del truco arrastrado = su hueco
+    if(cancel){ others.forEach(r=>r.style.transform=''); paint0(row,others,i0); }
+    // 1) la tarjeta compacta vuela a su hueco
     const dest = to===i0 ? off0 : to<i0 ? rel(others[to]) : rel(others[to-1])+others[to-1].offsetHeight-H;
     row.style.transition=`transform ${T}ms ${EASE}`; row.style.transform=`translateY(${dest-off0}px)`; row.classList.remove('dragging');
-    setTimeout(()=>{ [row,...others].forEach(r=>{ r.style.transition='none'; r.style.transform=''; });
-      if(to!==i0) list.insertBefore(row, to<i0 ? others[to] : others[to-1].nextElementSibling);
-      list.offsetWidth; [row,...others].forEach(r=>r.style.transition='');
-      list.classList.remove('sorting'); settle(row,prev0,linked0); }, T);
+    // 2) se reordena el DOM, la fila vuelve a tener sus campos y todo se recoloca con FLIP
+    setTimeout(()=>{ const rows=[row,...others];
+      flipAll(rows,()=>{ rows.forEach(r=>{ r.style.transition='none'; r.style.transform=''; });
+        if(to!==i0) list.insertBefore(row, to<i0 ? others[to] : others[to-1].nextElementSibling);
+        row.querySelector('.drag-sum')?.remove(); row.classList.remove('compact'); row.classList.add('unpack'); });
+      setTimeout(()=>{ rows.forEach(r=>{ r.style.transition=''; r.style.transform=''; }); row.classList.remove('unpack');
+        list.classList.remove('sorting'); settle(row,prev0,linked0); }, T);
+    }, T);
   };
+  const paint0=(row,others,i0)=>{ others.forEach((r,m)=>r.querySelector('.i').textContent=m<i0?m+1:m+2); row.querySelector('.i').textContent=i0+1; };
   list.addEventListener('pointerdown',e=>{ const h=e.target.closest('.i'); if(g || !h || h.parentElement.parentElement!==list || e.button>0 || list.children.length<2) return;
     const row=h.parentElement; e.preventDefault(); try{ h.setPointerCapture(e.pointerId); }catch(_){} h.focus({preventScroll:true});
     const all=[...list.children];
