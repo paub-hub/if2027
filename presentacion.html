@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Inline Freestyle · Curso de Entrenador 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;background:#F4F4F4;color:#212121;font:400 17px/1.5 "Open Sans",system-ui,sans-serif}
+body.pide{background:#FFB800}
+form{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+.in{border:2.5px dashed rgba(33,33,33,.55);border-radius:14px;padding:clamp(22px,6vw,32px)}
+.top{margin:0 0 10px;font-size:14px}
+h1{margin:0 0 12px;font:700 clamp(32px,9vw,40px)/1.05 Roboto,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.5px}
+label{display:block;margin:0 0 14px}
+input{width:100%;min-height:58px;padding:0 10px;border:2px solid #8A8A8A;border-radius:12px;background:#fff;color:#212121;font:700 clamp(18px,5.4vw,23px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;text-align:center;text-transform:uppercase}
+input::placeholder{color:#767676;font-weight:400}
+input:focus{outline:3px solid rgba(108,53,255,.35);outline-offset:0;border-color:#6C35FF}
+input[aria-invalid=true]{border-color:#C62828}
+.err{min-height:24px;margin:8px 0;font-size:15px;font-weight:700;color:#C62828}
+button{width:100%;min-height:54px;border:0;border-radius:12px;background:#212121;color:#FFB800;font:700 17px/1 "Open Sans",system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #6C35FF;outline-offset:3px}
+button:disabled{opacity:.7;cursor:progress}
+.uso{margin:16px 0 0;font-size:14px;color:#5A5A5A}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<p id="espera" role="status">Abriendo…</p>
+<form id="f" novalidate hidden><div class="in">
+  <p class="top"><b>//INLINE FREESTYLE</b> · Curso de Entrenador 2027</p>
+  <h1>Tu código</h1>
+  <label for="c">Escribe el código que te ha enviado tu formador. Este dispositivo lo recordará.</label>
+  <input id="c" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="e">
+  <p class="err" id="e" role="alert"></p>
+  <button>Entrar</button>
+  <p class="uso">Código personal. No lo compartas.</p>
+</div></form>
+<noscript>Activa JavaScript para entrar.</noscript>
+<script>
+(() => {
+  const PAGINA = 'd93402050c3d93303fa4d4ebf1d12c77', GUARDADO = 'if2027:acceso', $ = i => document.getElementById(i);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), a64 = b => btoa(String.fromCharCode(...b));
+  const f = $('f'), inp = $('c'), err = $('e'), boton = f.querySelector('button');
+  const lee = () => { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } };
+  const guarda = v => { try { v ? localStorage.setItem(GUARDADO, JSON.stringify(v)) : localStorage.removeItem(GUARDADO); } catch {} };
+  const pide = m => { $('espera').hidden = true; f.hidden = false; document.body.className = 'pide'; boton.disabled = false; boton.textContent = 'Entrar'; aviso(m); inp.focus(); };
+  const aviso = m => { err.textContent = m || ''; m ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); };
+  const limpio = () => inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  const trae = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error('red'); return r; };
+  const accesos = async () => (await trae('accesos.json', { cache: 'no-cache' })).json();
+
+  // Código → identificador público + llave que solo abre su caja
+  async function deriva(codigo, a) {
+    const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(codigo), 'PBKDF2', false, ['deriveBits']);
+    const d = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: b64(a.sal), iterations: a.vueltas }, k, 384));
+    return { id: a64(d.slice(0, 16)), llave: a64(d.slice(16)) };
+  }
+  async function entra(s, a) {
+    if (!Object.hasOwn(a.cajas, s.id)) return false;
+    const caja = b64(a.cajas[s.id]);
+    let clave;
+    try {
+      const l = await crypto.subtle.importKey('raw', b64(s.llave), 'AES-GCM', false, ['decrypt']);
+      clave = await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: caja.slice(0, 12) }, l, caja.slice(12)), 'AES-GCM', false, ['decrypt']);
+    } catch { return false; }
+    const abre = async n => { const d = await (await trae('c/' + n)).arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, clave, d.slice(12)); };
+    const html = new TextDecoder().decode(await abre(PAGINA));
+    guarda(s);
+    window.__abre = abre;
+    document.open(); document.write(html); document.close();
+    return true;
+  }
+
+  inp.addEventListener('input', e => {
+    aviso();
+    if (inp.selectionStart !== inp.value.length) return;          // corrigiendo por el medio: no mover el cursor
+    if (/^delete/.test(e.inputType || '')) return;
+    inp.value = limpio().replace(/(.{4})(?=.)/g, '$1-');
+  });
+  let ocupado = false;
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (ocupado) return;
+    const c = limpio();
+    if (c.length < 12) return pide(c ? 'Faltan caracteres: son 12.' : 'Escribe tu código.');
+    ocupado = true; aviso(); boton.disabled = true; boton.textContent = 'Comprobando…';
+    try {
+      const a = await accesos();
+      if (!await entra(await deriva(c, a), a)) pide('Este código no es válido. Revísalo o escribe a tu formador.');
+    } catch { pide('No se ha podido abrir. Revisa tu conexión y prueba otra vez.'); }
+    ocupado = false;
+  });
+
+  (async () => {
+    if (!window.crypto?.subtle) return pide('Este navegador no puede abrir la web. Prueba con Chrome o Safari actualizados.');
+    const s = lee();
+    if (!s) return pide();
+    try { if (!await entra(s, await accesos())) { guarda(null); pide('Tu acceso ha cambiado. Escribe tu código otra vez.'); } }
+    catch { pide('No se ha podido abrir. Revisa tu conexión y vuelve a cargar la página.'); }
+  })();
+})();
+</script>
+</body>
+</html>
