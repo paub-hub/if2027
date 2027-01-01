@@ -66,8 +66,8 @@ button:disabled{opacity:.7;cursor:progress}
       const l = await crypto.subtle.importKey('raw', b64(s.llave), 'AES-GCM', false, ['decrypt']);
       clave = await crypto.subtle.importKey('raw', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: caja.slice(0, 12) }, l, caja.slice(12)), 'AES-GCM', false, ['decrypt']);
     } catch { return false; }
-    const abre = async n => { const d = await (await trae('c/' + n)).arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, clave, d.slice(12)); };
-    const html = new TextDecoder().decode(await abre(PAGINA));
+    const abre = async (n, o) => { const d = await (await trae('c/' + n, o)).arrayBuffer(); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, clave, d.slice(12)); };
+    const html = new TextDecoder().decode(await abre(PAGINA, { cache: 'no-cache' }));
     guarda(s);
     window.__abre = abre;
     document.open(); document.write(html); document.close();
