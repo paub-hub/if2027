@@ -40,7 +40,7 @@ button:disabled{opacity:.7;cursor:progress}
   <input id="c" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-describedby="e">
   <p class="err" id="e" role="alert"></p>
   <button>Entrar</button>
-  <p class="uso">Código personal. No lo compartas.</p>
+  <p class="uso">Código personal. No lo compartas. Tu formador ve cuándo entras y cuántas veces.</p>
 </div></form>
 <noscript>Activa JavaScript para entrar.</noscript>
 <script>
@@ -74,10 +74,21 @@ button:disabled{opacity:.7;cursor:progress}
     const html = new TextDecoder().decode(await abre(PAGINA, { cache: 'no-cache' }));
     guarda(s);
     window.__abre = abre;
+    const avisa = await registro(s);
     document.open(); document.write(html); document.close();
+    avisa();
     return true;
   }
 
+  // Avisa a la hoja del formador, como mucho una vez por hora. Manda una huella, no el código; si falla, se entra igual
+  async function registro(s) {
+    try {
+      const K = 'if2027:registro', pon = localStorage.setItem.bind(localStorage);
+      if (Date.now() - (+localStorage.getItem(K) || 0) < 36e5) return () => {};
+      const h = a64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('registro:' + s.llave))));
+      return () => { fetch('https://script.google.com/macros/s/AKfycbwnjGBjFQtHf0atFjAD_Cf2eOtaghIMT7ZtC9IXLEyxMIXaZwpBFXsOT5r5JWgSZB90oA/exec', { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true, body: h }).then(() => pon(K, Date.now())).catch(() => {}); };
+    } catch { return () => {}; }
+  }
   inp.addEventListener('input', e => {
     aviso();
     if (inp.selectionStart !== inp.value.length) return;          // corrigiendo por el medio: no mover el cursor
